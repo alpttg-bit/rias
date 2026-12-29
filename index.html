@@ -2,36 +2,54 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RIAS // LINK START</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>RIAS // SAO Aincrad System</title>
   <link rel="icon" type="image/webp" href="https://i.ibb.co/4nMBRtqh/Sinon-GGO.webp">
-  <meta http-equiv="refresh" content="2;url=YOUR_APPS_SCRIPT_URL">
+  <link rel="apple-touch-icon" href="https://i.ibb.co/4nMBRtqh/Sinon-GGO.webp">
   <style>
-    body {
-      margin: 0; height: 100vh; display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      background: #eef2f6; font-family: 'Segoe UI', sans-serif; color: #1e293b;
-      text-align: center; padding: 20px;
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #eef2f6;
     }
-    img {
-      width: 96px; height: 96px; border-radius: 50%; object-fit: cover;
-      border: 3px solid #f59e0b; box-shadow: 0 0 20px rgba(245, 158, 11, 0.35);
-      margin-bottom: 16px;
+
+    /* ตัวครอบ iframe สำหรับซ่อนแถบเตือนด้านบนของ Google Apps Script */
+    .app-frame-wrapper {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background-color: #eef2f6;
     }
-    h1 { margin: 0 0 8px; font-size: 22px; letter-spacing: 2px; color: #0f172a; }
-    p { margin: 0 0 20px; font-size: 14px; color: #64748b; }
-    a {
-      display: inline-block; padding: 12px 28px; border-radius: 6px;
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #fff; text-decoration: none; font-weight: 600;
-      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+
+    iframe {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      border: none;
+      /* สำหรับหน้าจอคอมพิวเตอร์ (ซ่อนแถบสีฟ้า ~40px) */
+      top: -40px;
+      height: calc(100% + 40px);
+    }
+
+    /* ปรับระยะเผื่อกรณีเปิดบนมือถือ / iPad แนวตั้ง */
+    @media (max-width: 860px) {
+      iframe {
+        top: -46px;
+        height: calc(100% + 46px);
+      }
     }
   </style>
 </head>
 <body>
-  <img src="https://i.ibb.co/4nMBRtqh/Sinon-GGO.webp" alt="Rias">
-  <h1>LINK START...</h1>
-  <p>กำลังเชื่อมต่อเข้าสู่ระบบ Rias Workspace</p>
-  <a href="https://script.google.com/macros/s/AKfycbwo7mKQQVJn_qS56R_bNjnduWLqhaIQga45R0oKbTmG6s2pOBMlrNFVUUCCRffhnkrB/exec">เข้าสู่ระบบทันที</a>
+  <div class="app-frame-wrapper">
+    <iframe
+      src="https://script.google.com/macros/s/AKfycbwo7mKQQVJn_qS56R_bNjnduWLqhaIQga45R0oKbTmG6s2pOBMlrNFVUUCCRffhnkrB/exec"
+      allow="clipboard-read; clipboard-write; microphone; camera"
+      loading="eager">
+    </iframe>
+  </div>
 </body>
 </html>
