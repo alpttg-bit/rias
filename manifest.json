@@ -1,0 +1,23 @@
+{
+  "name": "RIAS // SAO Aincrad",
+  "short_name": "RIAS",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#eef2f6",
+  "theme_color": "#eef2f6",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://i.ibb.co/4nMBRtqh/Sinon-GGO.webp",
+      "sizes": "192x192",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://i.ibb.co/4nMBRtqh/Sinon-GGO.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ]
+}
