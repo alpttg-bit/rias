@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>RIAS // SAO</title>
 
-  <!-- ตั้งค่าให้เปิดแบบเต็มจอ (ไม่มีขอบเบราว์เซอร์บน-ล่าง) เมื่อเพิ่มลงหน้าจอโฮม -->
+  <!-- เชื่อมต่อไฟล์ Manifest เพื่อให้ Chrome กด "ติดตั้ง" เป็นแอปเต็มจอได้ -->
+  <link rel="manifest" href="./manifest.json">
+
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -36,16 +38,16 @@
       left: 0;
       width: 100%;
       border: none;
-      /* ดันขึ้นพอดีแค่ซ่อนแถบสีฟ้า Google (~38px) ไม่กินขอบบนของ RIAS */
+      /* บนคอมพิวเตอร์: ดันขึ้นพอดีซ่อนแถบสีฟ้า Google */
       top: -38px;
       height: calc(100dvh + 38px);
     }
 
-    /* บนมือถือปรับให้พอดีเป๊ะ ไม่ตัดหัว RIAS */
+    /* บนมือถือ: ตั้ง top: 0 เพื่อไม่ให้ตัดหัว RIAS // AGENT */
     @media (max-width: 860px) {
       iframe {
-        top: -28px;
-        height: calc(100dvh + 28px);
+        top: 0;
+        height: 100dvh;
       }
     }
   </style>
