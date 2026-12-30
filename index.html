@@ -3,62 +3,1036 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>RIAS // SAO</title>
+  <title>RIAS // SAO Cyan System UI</title>
 
-  <!-- เชื่อมต่อไฟล์ Manifest เพื่อให้ Chrome กด "ติดตั้ง" เป็นแอปเต็มจอได้ -->
+  <!-- เชื่อมต่อไฟล์ Manifest เพื่อให้ Chrome / iPad กดติดตั้งเป็นแอปเต็มจอได้ -->
   <link rel="manifest" href="./manifest.json">
-
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="RIAS">
-  <meta name="theme-color" content="#eef2f6">
+  <meta name="theme-color" content="#eef4f9">
 
   <link rel="icon" type="image/webp" href="https://i.ibb.co/4nMBRtqh/Sinon-GGO.webp">
   <link rel="apple-touch-icon" href="https://i.ibb.co/4nMBRtqh/Sinon-GGO.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
   <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      background-color: #eef2f6;
+    :root {
+      --bg-base: #eef4f9;
+      --bg-panel: rgba(255, 255, 255, 0.92);
+      --bg-subpanel: #f8fafc;
+      --border-silver: #cbd5e1;
+      --border-bright: #94a3b8;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --sao-blue: #0ea5e9;
+      --sao-blue-deep: #0284c7;
+      --sao-blue-dark: #0369a1;
+      --sao-blue-light: #e0f2fe;
+      --sao-blue-glow: rgba(14, 165, 233, 0.28);
+      --danger: #ef4444;
     }
 
-    .app-frame-wrapper {
-      position: fixed;
-      inset: 0;
-      overflow: hidden;
-      background-color: #eef2f6;
+    * { box-sizing: border-box; font-family: 'Prompt', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0; color: var(--text-main); min-height: 100vh; display: flex; overflow-x: hidden;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 85% 15%, rgba(14, 165, 233, 0.12), transparent 40%),
+        radial-gradient(circle at 15% 85%, rgba(2, 132, 199, 0.08), transparent 40%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
     }
 
-    iframe {
-      position: absolute;
-      left: 0;
-      width: 100%;
-      border: none;
-      /* บนคอมพิวเตอร์: ดันขึ้นพอดีซ่อนแถบสีฟ้า Google */
-      top: -38px;
-      height: calc(100dvh + 38px);
+    .hud-font { font-family: 'Orbitron', 'Prompt', sans-serif; letter-spacing: 0.8px; }
+
+    .sao-hud-bar {
+      position: fixed; top: 16px; left: 20px; z-index: 60;
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px);
+      border: 1.5px solid var(--border-silver); border-left: 4px solid var(--sao-blue);
+      padding: 8px 18px 8px 10px; border-radius: 4px 24px 24px 4px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
     }
 
-    /* บนมือถือ: ตั้ง top: 0 เพื่อไม่ให้ตัดหัว RIAS // AGENT */
+    .hud-avatar-ring {
+      width: 46px; height: 46px; border-radius: 50%; padding: 2px;
+      background: linear-gradient(135deg, var(--sao-blue), #bae6fd);
+      box-shadow: 0 0 10px var(--sao-blue-glow); flex-shrink: 0;
+    }
+    .hud-avatar-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center 20%; background: #fff; }
+
+    .hud-stats { display: flex; flex-direction: column; gap: 4px; min-width: 165px; }
+    .hud-name-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .hud-name { font-size: 13px; font-weight: 700; color: var(--text-main); }
+    .hud-lv { font-size: 10.5px; font-weight: 700; color: var(--sao-blue-deep); background: var(--sao-blue-light); padding: 1px 7px; border-radius: 4px; }
+
+    .hp-bar-outer {
+      width: 100%; height: 10px; background: #e2e8f0; border: 1px solid #94a3b8;
+      padding: 1.5px; clip-path: polygon(0 0, 100% 0, 96% 100%, 0% 100%);
+    }
+    .hp-bar-fill {
+      width: 100%; height: 100%; background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+      clip-path: polygon(0 0, 100% 0, 96% 100%, 0% 100%);
+      animation: hpPulse 3s infinite ease-in-out;
+    }
+    @keyframes hpPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.85; } }
+    .hud-sub { font-size: 10px; color: var(--text-muted); display: flex; justify-content: space-between; }
+
+    .sao-orb-dock {
+      position: fixed; top: 105px; left: 24px; width: 220px;
+      display: flex; flex-direction: column; gap: 12px; z-index: 50;
+    }
+    .orb-btn {
+      display: flex; align-items: center; gap: 12px; background: transparent;
+      border: none; cursor: pointer; padding: 4px; text-align: left; transition: transform 0.18s ease;
+    }
+    .orb-btn:hover { transform: translateX(5px); }
+    .orb-circle {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.94); border: 2px solid var(--border-bright);
+      color: var(--text-muted); display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08), inset 0 0 0 3px #f1f5f9;
+      transition: all 0.2s ease; flex-shrink: 0;
+    }
+    .orb-label {
+      background: rgba(255, 255, 255, 0.92); border: 1px solid var(--border-silver);
+      padding: 7px 14px; border-radius: 4px; font-size: 13.5px; font-weight: 500;
+      color: var(--text-main); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      transition: all 0.2s ease; flex: 1;
+      clip-path: polygon(0 0, 95% 0, 100% 50%, 95% 100%, 0 100%);
+    }
+    .orb-btn.active .orb-circle {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      border-color: var(--sao-blue-dark); color: #ffffff;
+      box-shadow: 0 0 16px var(--sao-blue-glow), inset 0 0 0 2px rgba(255,255,255,0.5);
+    }
+    .orb-btn.active .orb-label {
+      background: linear-gradient(90deg, #f0f9ff, #ffffff);
+      border-color: var(--sao-blue); border-left: 4px solid var(--sao-blue);
+      color: var(--sao-blue-dark); font-weight: 600;
+    }
+
+    .main { flex: 1; margin-left: 265px; padding: 28px 36px 60px; max-width: 1120px; width: 100%; }
+    .view { display: none; animation: saoWindowOpen 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+    .view.active { display: block; }
+    @keyframes saoWindowOpen {
+      from { opacity: 0; transform: scale(0.98) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .sao-window {
+      background: var(--bg-panel); backdrop-filter: blur(12px);
+      border: 1.5px solid var(--border-silver); border-radius: 6px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07); overflow: hidden; margin-bottom: 20px;
+    }
+    .sao-window-header {
+      background: linear-gradient(90deg, #f0f9ff, #f8fafc);
+      border-bottom: 1.5px solid var(--border-silver);
+      padding: 13px 20px; display: flex; justify-content: space-between;
+      align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .sao-window-title { display: flex; align-items: center; gap: 10px; font-size: 15.5px; font-weight: 600; color: var(--text-main); }
+    .sao-diamond {
+      width: 10px; height: 10px; background: var(--sao-blue);
+      transform: rotate(45deg); box-shadow: 0 0 8px var(--sao-blue-glow); flex-shrink: 0;
+    }
+    .sao-window-body { padding: 22px; }
+
+    .quest-banner {
+      display: flex; align-items: center; gap: 16px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.96), rgba(240,249,255,0.92));
+      border: 1.5px solid var(--border-silver); border-left: 5px solid var(--sao-blue);
+      border-radius: 6px; padding: 16px 20px; margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .quest-banner img {
+      width: 66px; height: 66px; border-radius: 50%; object-fit: cover; object-position: center 20%;
+      border: 2.5px solid var(--sao-blue); box-shadow: 0 0 12px var(--sao-blue-glow); flex-shrink: 0;
+    }
+    .quest-tag { font-size: 10.5px; font-weight: 700; color: var(--sao-blue-deep); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; }
+    .quest-banner h2 { margin: 0; font-size: 17px; font-weight: 600; color: var(--text-main); }
+    .quest-banner p { margin: 3px 0 0; font-size: 13px; color: var(--text-muted); }
+
+    .input-with-mic { position: relative; display: flex; flex-direction: column; }
+    textarea, .search-input, .modal-input {
+      width: 100%; background: #ffffff; border: 1.5px solid var(--border-silver);
+      border-radius: 4px; color: var(--text-main); padding: 14px 16px;
+      font-size: 14.5px; line-height: 1.6; outline: none; transition: 0.2s;
+    }
+    textarea { min-height: 125px; resize: vertical; padding-right: 52px; }
+    textarea:focus, .search-input:focus, .modal-input:focus {
+      border-color: var(--sao-blue); box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16);
+    }
+
+    .btn-mic {
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 1.5px solid var(--border-silver); background: #f0f9ff;
+      color: var(--sao-blue-deep); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: 0.2s; flex-shrink: 0;
+    }
+    .btn-mic:hover { border-color: var(--sao-blue); background: var(--sao-blue-light); }
+    .btn-mic.listening { background: #fee2e2; border-color: var(--danger); color: var(--danger); animation: micPulse 1.1s infinite; }
+    @keyframes micPulse { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); } 70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+    .mic-floating { position: absolute; right: 10px; bottom: 10px; }
+
+    .dropzone {
+      margin-top: 16px; border: 1.5px dashed var(--border-bright);
+      background: var(--bg-subpanel); border-radius: 4px; padding: 22px; text-align: center; cursor: pointer; transition: 0.2s;
+    }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--sao-blue); background: #f0f9ff; }
+    .dropzone-icon { color: var(--sao-blue); margin-bottom: 6px; }
+    .dropzone-title { font-size: 14px; font-weight: 500; color: var(--text-main); }
+    .dropzone-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .dropzone input { display: none; }
+
+    .file-preview {
+      margin-top: 14px; background: var(--bg-subpanel); border: 1px solid var(--border-silver);
+      border-radius: 4px; padding: 10px 14px; display: none; align-items: center; gap: 12px;
+    }
+    .file-preview img { width: 46px; height: 46px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border-silver); }
+    .file-preview-info { flex: 1; min-width: 0; }
+    .file-preview-name { font-size: 13.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-preview-size { font-size: 11.5px; color: var(--text-muted); }
+    .btn-remove {
+      background: #fee2e2; color: var(--danger); border: none; border-radius: 4px;
+      width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+
+    .btn-sao-ok {
+      width: 100%; margin-top: 18px; padding: 13px 20px;
+      border: 1.5px solid var(--sao-blue-dark); border-radius: 4px;
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 4px 14px var(--sao-blue-glow); transition: 0.2s;
+    }
+    .btn-sao-ok:hover { transform: translateY(-1px); filter: brightness(1.04); }
+    .btn-sao-ok:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .btn-sao-alt { background: linear-gradient(135deg, #06b6d4, #0891b2); border-color: #0e7490; }
+
+    .btn-outline {
+      background: #ffffff; border: 1.5px solid var(--border-silver); color: var(--text-main);
+      padding: 7px 14px; border-radius: 4px; font-size: 13px; font-weight: 500; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; transition: 0.2s;
+    }
+    .btn-outline:hover { border-color: var(--sao-blue); color: var(--sao-blue-dark); background: #f0f9ff; }
+
+    .response-card {
+      margin-top: 18px; background: #f0f9ff; border: 1px solid #bae6fd;
+      border-left: 4px solid var(--sao-blue); border-radius: 4px; padding: 16px;
+      font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; display: none;
+    }
+    .response-card.error { background: #fef2f2; border-color: #fecaca; border-left-color: var(--danger); }
+
+    .chat-box { height: 420px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 8px 4px 16px; }
+    .chat-msg { max-width: 82%; padding: 12px 16px; border-radius: 6px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+    .chat-msg.user { align-self: flex-end; background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; border-bottom-right-radius: 0; }
+    .chat-msg.model {
+      align-self: flex-start; background: #ffffff; color: var(--text-main);
+      border: 1.5px solid var(--border-silver); border-left: 3.5px solid var(--sao-blue); border-bottom-left-radius: 0;
+    }
+    .chat-time { font-size: 10.5px; opacity: 0.72; margin-top: 4px; display: block; text-align: right; }
+    .chat-input-bar { display: flex; gap: 8px; align-items: center; padding-top: 14px; border-top: 1px solid var(--border-silver); }
+    .chat-input-bar .btn-sao-ok { width: auto; margin-top: 0; padding: 0 20px; height: 46px; white-space: nowrap; }
+
+    .event-list { display: flex; flex-direction: column; gap: 10px; }
+    .event-item {
+      display: flex; gap: 14px; padding: 14px 16px; background: var(--bg-subpanel);
+      border: 1px solid var(--border-silver); border-radius: 4px; align-items: center; transition: 0.2s;
+    }
+    .event-item:hover { border-color: var(--sao-blue); background: #f0f9ff; }
+    .event-date-box {
+      min-width: 74px; padding: 8px 6px; background: #ffffff;
+      border: 1.5px solid var(--border-silver); border-radius: 4px; text-align: center;
+    }
+    .event-date-box .day { font-size: 18px; font-weight: 700; color: var(--sao-blue-deep); line-height: 1.1; }
+    .event-date-box .month { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .event-details { flex: 1; min-width: 0; }
+    .event-title { font-size: 15px; font-weight: 600; color: var(--text-main); margin-bottom: 4px; }
+    .event-meta { font-size: 13px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+    .task-item {
+      display: flex; align-items: center; gap: 14px; padding: 13px 16px;
+      background: var(--bg-subpanel); border: 1px solid var(--border-silver); border-radius: 4px; transition: 0.2s;
+    }
+    .task-item.done { opacity: 0.62; }
+    .task-item.done .task-title { text-decoration: line-through; color: var(--text-muted); }
+    .task-checkbox { width: 20px; height: 20px; accent-color: var(--sao-blue); cursor: pointer; flex-shrink: 0; }
+    .task-info { flex: 1; min-width: 0; }
+    .task-title { font-size: 15px; font-weight: 600; color: var(--text-main); }
+    .task-meta { font-size: 12.5px; color: var(--text-muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .task-badge {
+      font-size: 11px; padding: 3px 10px; border-radius: 4px;
+      background: var(--sao-blue-light); color: var(--sao-blue-dark); border: 1px solid #7dd3fc; white-space: nowrap; font-weight: 600;
+    }
+
+    .vault-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px; margin-top: 18px; }
+    .vault-card {
+      background: #ffffff; border: 1.5px solid var(--border-silver); border-radius: 6px;
+      overflow: hidden; display: flex; flex-direction: column; transition: 0.2s; cursor: pointer;
+    }
+    .vault-card:hover { border-color: var(--sao-blue); box-shadow: 0 6px 16px rgba(14, 165, 233, 0.16); transform: translateY(-2px); }
+    .vault-thumb {
+      width: 100%; height: 120px; background: #f0f9ff;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--sao-blue-deep);
+    }
+    .vault-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .vault-info { padding: 10px 12px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .vault-name {
+      font-size: 13px; font-weight: 600; color: var(--text-main);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word;
+    }
+    .vault-meta { font-size: 11px; color: var(--text-muted); }
+    .vault-actions { padding: 0 12px 10px; display: flex; gap: 6px; }
+    .vault-actions a {
+      flex: 1; text-align: center; font-size: 12px; padding: 6px 8px;
+      border-radius: 4px; background: var(--sao-blue-light); color: var(--sao-blue-dark); text-decoration: none; font-weight: 600;
+    }
+    .vault-actions a:hover { background: #bae6fd; }
+    .lightbox-img { max-width: 92vw; max-height: 82vh; border-radius: 6px; border: 2px solid var(--sao-blue); background: #fff; }
+
+    .empty-state { text-align: center; padding: 36px 20px; color: var(--text-muted); font-size: 14px; }
+    .search-bar { display: flex; gap: 10px; }
+    .search-bar .btn-sao-ok { width: auto; margin-top: 0; padding: 0 24px; white-space: nowrap; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .stat-card { background: var(--bg-panel); border: 1.5px solid var(--border-silver); border-radius: 4px; padding: 16px; display: flex; align-items: center; gap: 14px; }
+    .stat-icon {
+      width: 44px; height: 44px; border-radius: 50%; background: var(--sao-blue-light); border: 1.5px solid #7dd3fc;
+      color: var(--sao-blue-deep); display: flex; align-items: center; justify-content: center;
+    }
+    .stat-label { font-size: 12px; color: var(--text-muted); }
+    .stat-value { font-size: 15px; font-weight: 600; margin-top: 2px; color: var(--text-main); }
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+    .btn-row .btn-sao-ok { flex: 1; margin-top: 0; min-width: 210px; }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; z-index: 120; padding: 16px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 460px; background: #fff; border: 1.5px solid var(--sao-blue);
+      border-radius: 6px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22); overflow: hidden;
+    }
+    .modal-header {
+      background: #f0f9ff; padding: 14px 18px; border-bottom: 1px solid var(--border-silver);
+      display: flex; justify-content: space-between; align-items: center; font-weight: 600;
+    }
+    .modal-body { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .modal-field label { display: block; font-size: 12.5px; color: var(--text-muted); margin-bottom: 4px; }
+    .modal-row { display: flex; gap: 10px; }
+    .modal-row > div { flex: 1; }
+    .modal-footer { padding: 14px 18px; border-top: 1px solid var(--border-silver); display: flex; gap: 10px; justify-content: flex-end; }
+    .modal-footer .btn-sao-ok { width: auto; margin-top: 0; padding: 9px 20px; font-size: 14px; }
+
+    .spinner {
+      width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,0.35);
+      border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; display: none;
+    }
+    .spinner.dark { border-color: #cbd5e1; border-top-color: var(--sao-blue); margin: 0 auto 10px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .sao-toast {
+      position: fixed; top: 18px; right: 20px; background: rgba(255, 255, 255, 0.97);
+      border: 1.5px solid var(--sao-blue); border-top: 4px solid var(--sao-blue);
+      color: var(--text-main); padding: 12px 18px; border-radius: 4px; font-size: 13.5px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14); z-index: 150;
+      transform: translateX(140%); transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1); min-width: 230px;
+    }
+    .sao-toast.show { transform: translateX(0); }
+    .sao-toast-head { font-size: 10px; font-weight: 700; color: var(--sao-blue-deep); letter-spacing: 1px; margin-bottom: 2px; }
+
+    .bottom-orb-nav { display: none; }
     @media (max-width: 860px) {
-      iframe {
-        top: 0;
-        height: 100dvh;
+      .sao-orb-dock { display: none; }
+      .sao-hud-bar { position: static; margin: 14px 16px 0; width: calc(100% - 32px); }
+      body { flex-direction: column; }
+      .main { margin-left: 0; padding: 16px 16px 98px; }
+      .event-item { flex-wrap: wrap; }
+      .bottom-orb-nav {
+        display: flex; position: fixed; bottom: 0; left: 0; right: 0;
+        background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px);
+        border-top: 1.5px solid var(--border-silver); padding: 8px 4px 14px;
+        z-index: 60; justify-content: space-around;
+      }
+      .m-orb-item {
+        background: none; border: none; color: var(--text-muted);
+        display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10px; cursor: pointer;
+      }
+      .m-orb-circle {
+        width: 38px; height: 38px; border-radius: 50%; background: #f8fafc;
+        border: 1.5px solid var(--border-silver); display: flex; align-items: center; justify-content: center; transition: 0.2s;
+      }
+      .m-orb-item.active { color: var(--sao-blue-dark); font-weight: 600; }
+      .m-orb-item.active .m-orb-circle {
+        background: linear-gradient(135deg, #38bdf8, #0284c7); border-color: var(--sao-blue-dark);
+        color: #fff; box-shadow: 0 0 12px var(--sao-blue-glow);
       }
     }
   </style>
 </head>
 <body>
-  <div class="app-frame-wrapper">
-    <iframe
-      src="https://script.google.com/macros/s/AKfycbwo7mKQQVJn_qS56R_bNjnduWLqhaIQga45R0oKbTmG6s2pOBMlrNFVUUCCRffhnkrB/exec"
-      allow="clipboard-read; clipboard-write; microphone; camera"
-      loading="eager">
-    </iframe>
+
+  <div class="sao-toast" id="toast">
+    <div class="sao-toast-head hud-font">SYSTEM ALERT</div>
+    <div id="toastMsg">ดำเนินการสำเร็จ</div>
   </div>
+
+  <!-- Modal แก้ไขนัดหมายปฏิทิน -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span><span class="sao-diamond" style="display:inline-block;margin-right:8px;"></span>แก้ไขนัดหมาย</span>
+        <button class="btn-outline" style="padding:4px 8px;" onclick="closeEditModal()"><i data-lucide="x" style="width:16px;"></i></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editEventId">
+        <div class="modal-field"><label>ชื่อนัดหมาย</label><input type="text" class="modal-input" id="editTitle"></div>
+        <div class="modal-field"><label>วันที่</label><input type="date" class="modal-input" id="editDate"></div>
+        <div class="modal-row">
+          <div class="modal-field"><label>เวลาเริ่ม</label><input type="time" class="modal-input" id="editStart"></div>
+          <div class="modal-field"><label>เวลาสิ้นสุด</label><input type="time" class="modal-input" id="editEnd"></div>
+        </div>
+        <div class="modal-field"><label>สถานที่ (ถ้ามี)</label><input type="text" class="modal-input" id="editLocation"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" onclick="closeEditModal()">ยกเลิก</button>
+        <button class="btn-sao-ok" id="saveEditBtn" onclick="saveEventEdit()">
+          <div class="spinner" id="saveEditSpinner"></div><span>บันทึกการแก้ไข</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal ดูรูปเต็มจอ -->
+  <div class="modal-overlay" id="imageLightbox" onclick="if(event.target===this) closeLightbox()">
+    <div style="position:relative; display:flex; flex-direction:column; align-items:center; gap:10px;">
+      <img id="lightboxImg" class="lightbox-img" src="" alt="">
+      <div style="display:flex; gap:10px;">
+        <a id="lightboxOpenUrl" href="#" target="_blank" class="btn-sao-ok" style="width:auto;margin:0;padding:8px 18px;text-decoration:none;font-size:13.5px;">เปิดต้นฉบับใน Drive</a>
+        <button class="btn-outline" onclick="closeLightbox()" style="background:#fff;">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAO Top-Left Player Status HUD -->
+  <div class="sao-hud-bar">
+    <div class="hud-avatar-ring"><img src="https://i.ibb.co/4nMBRtqh/Sinon-GGO.webp" alt="Rias"></div>
+    <div class="hud-stats">
+      <div class="hud-name-row">
+        <span class="hud-name hud-font">RIAS // AGENT</span>
+        <span class="hud-lv hud-font">LV.99</span>
+      </div>
+      <div class="hp-bar-outer"><div class="hp-bar-fill"></div></div>
+      <div class="hud-sub hud-font"><span>LINK START</span><span style="color:#0284c7; font-weight:700;">ONLINE</span></div>
+    </div>
+  </div>
+
+  <!-- SAO Floating Orb Dock (Desktop) -->
+  <aside class="sao-orb-dock">
+    <button class="orb-btn active" data-tab="workspace" onclick="switchTab('workspace')">
+      <div class="orb-circle"><i data-lucide="swords" style="width:20px;"></i></div><div class="orb-label">สั่งงาน / โยนไฟล์</div>
+    </button>
+    <button class="orb-btn" data-tab="chat" onclick="switchTab('chat')">
+      <div class="orb-circle"><i data-lucide="message-square" style="width:20px;"></i></div><div class="orb-label">แชทกับ Rias</div>
+    </button>
+    <button class="orb-btn" data-tab="calendar" onclick="switchTab('calendar')">
+      <div class="orb-circle"><i data-lucide="calendar-days" style="width:20px;"></i></div><div class="orb-label">ปฏิทินนัดหมาย</div>
+    </button>
+    <button class="orb-btn" data-tab="tasks" onclick="switchTab('tasks')">
+      <div class="orb-circle"><i data-lucide="check-square" style="width:20px;"></i></div><div class="orb-label">ภารกิจ (Tasks)</div>
+    </button>
+    <button class="orb-btn" data-tab="vault" onclick="switchTab('vault')">
+      <div class="orb-circle"><i data-lucide="archive" style="width:20px;"></i></div><div class="orb-label">คลังไอเทม / ไฟล์</div>
+    </button>
+    <button class="orb-btn" data-tab="overview" onclick="switchTab('overview')">
+      <div class="orb-circle"><i data-lucide="shield" style="width:20px;"></i></div><div class="orb-label">สถานะ & รายงาน</div>
+    </button>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+
+    <!-- VIEW 1: WORKSPACE -->
+    <section id="view-workspace" class="view active">
+      <div class="quest-banner">
+        <img src="https://i.ibb.co/4nMBRtqh/Sinon-GGO.webp" alt="Rias Assistant">
+        <div>
+          <div class="quest-tag hud-font">GGO COMMAND TERMINAL // READY</div>
+          <h2>สวัสดีค่ะ มีภารกิจอะไรให้ Rias ช่วยจัดการวันนี้ไหมคะ?</h2>
+          <p>พิมพ์ กดไมค์พูดภาษาไทย หรือส่งรูปแคปหน้าจอ/สลิป/เอกสารมาได้เลยค่ะ</p>
+        </div>
+      </div>
+
+      <div class="sao-window">
+        <div class="sao-window-header">
+          <div class="sao-window-title"><span class="sao-diamond"></span> <span>COMMAND INPUT & VOICE</span></div>
+        </div>
+        <div class="sao-window-body">
+          <div class="input-with-mic">
+            <textarea id="userText" placeholder="พิมพ์คำสั่ง หรือกดปุ่มไมค์เพื่อพูดภาษาไทย..."></textarea>
+            <button type="button" class="btn-mic mic-floating" id="wsMicBtn" onclick="toggleVoice('userText', 'wsMicBtn')" title="พูดด้วยเสียงภาษาไทย">
+              <i data-lucide="mic" style="width:18px;"></i>
+            </button>
+          </div>
+
+          <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+            <i data-lucide="upload-cloud" class="dropzone-icon" style="width:32px; height:32px;"></i>
+            <div class="dropzone-title">คลิกเลือกไฟล์ หรือลากไฟล์มาวางที่นี่</div>
+            <div class="dropzone-sub">รองรับรูปแคปหน้าจอ, สลิปโอนเงิน, PDF, Word, Excel, PowerPoint</div>
+            <input type="file" id="fileInput" onchange="handleFileSelect(this.files[0])">
+          </div>
+
+          <div class="file-preview" id="filePreview">
+            <img id="previewImg" src="" alt="" style="display:none;">
+            <div id="previewIcon" style="width:46px;height:46px;border-radius:4px;background:var(--sao-blue-light);display:flex;align-items:center;justify-content:center;color:var(--sao-blue-deep);">
+              <i data-lucide="file-text"></i>
+            </div>
+            <div class="file-preview-info">
+              <div class="file-preview-name" id="previewName">filename.pdf</div>
+              <div class="file-preview-size" id="previewSize">0 KB</div>
+            </div>
+            <button class="btn-remove" onclick="clearFile(event)" title="ลบไฟล์"><i data-lucide="x" style="width:16px;"></i></button>
+          </div>
+
+          <button class="btn-sao-ok" id="submitBtn" onclick="submitWorkspace()">
+            <div class="spinner" id="submitSpinner"></div>
+            <i data-lucide="send" id="submitIcon" style="width:18px;"></i>
+            <span id="submitText">starts</span>
+          </button>
+
+          <div class="response-card" id="workspaceResult"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: CHAT WITH RIAS -->
+    <section id="view-chat" class="view">
+      <div class="sao-window">
+        <div class="sao-window-header">
+          <div class="sao-window-title"><span class="sao-diamond"></span> <span>PRIVATE MESSAGE // แชทกับ Rias</span></div>
+          <button class="btn-outline" onclick="onClearChat()"><i data-lucide="trash-2" style="width:14px;"></i> ล้างแชท</button>
+        </div>
+        <div class="sao-window-body">
+          <div class="chat-box" id="chatBox"></div>
+          <div class="chat-input-bar">
+            <input type="text" class="search-input" id="chatInput" placeholder="พิมพ์ข้อความคุยกับ Rias..." onkeydown="if(event.key==='Enter') sendChat()">
+            <button type="button" class="btn-mic" id="chatMicBtn" onclick="toggleVoice('chatInput', 'chatMicBtn')" title="พูดด้วยเสียงภาษาไทย" style="height:46px;width:46px;">
+              <i data-lucide="mic" style="width:19px;"></i>
+            </button>
+            <button class="btn-sao-ok" id="chatSendBtn" onclick="sendChat()">
+              <div class="spinner" id="chatSpinner"></div>
+              <i data-lucide="send" id="chatIcon" style="width:18px;"></i><span>ส่ง</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CALENDAR -->
+    <section id="view-calendar" class="view">
+      <div class="sao-window">
+        <div class="sao-window-header">
+          <div class="sao-window-title"><span class="sao-diamond"></span> <span>EVENT SCHEDULE // ปฏิทินนัดหมาย (30 วัน)</span></div>
+          <button class="btn-outline" onclick="loadCalendar()"><i data-lucide="refresh-cw" style="width:14px;"></i> รีเฟรชปฏิทิน</button>
+        </div>
+        <div class="sao-window-body">
+          <div id="calendarLoading" class="empty-state" style="display:none;">
+            <div class="spinner dark" style="display:block;"></div>กำลังซิงก์ข้อมูลจาก Google Calendar...
+          </div>
+          <div id="calendarList" class="event-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: TASKS -->
+    <section id="view-tasks" class="view">
+      <div class="sao-window">
+        <div class="sao-window-header">
+          <div class="sao-window-title"><span class="sao-diamond"></span> <span>QUEST LOG // ภารกิจที่ต้องทำ</span></div>
+          <button class="btn-outline" onclick="loadTasks()"><i data-lucide="refresh-cw" style="width:14px;"></i> รีเฟรชรายการ</button>
+        </div>
+        <div class="sao-window-body">
+          <div id="tasksLoading" class="empty-state" style="display:none;">
+            <div class="spinner dark" style="display:block;"></div>กำลังโหลดรายการภารกิจ...
+          </div>
+          <div id="tasksList" class="event-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: FILE VAULT -->
+    <section id="view-vault" class="view">
+      <div class="sao-window">
+        <div class="sao-window-header">
+          <div class="sao-window-title"><span class="sao-diamond"></span> <span>ITEM STORAGE // คลังไฟล์ทั้งหมด</span></div>
+          <button class="btn-outline" onclick="loadVaultFiles()"><i data-lucide="refresh-cw" style="width:14px;"></i> รีเฟรชคลังไฟล์</button>
+        </div>
+        <div class="sao-window-body">
+          <div class="search-bar">
+            <input type="text" class="search-input" id="searchInput" placeholder="พิมพ์ชื่อไฟล์เพื่อกรอง หรือปล่อยว่างเพื่อดูทั้งหมด" onkeydown="if(event.key==='Enter') loadVaultFiles()">
+            <button class="btn-sao-ok" id="searchBtn" onclick="loadVaultFiles()">
+              <div class="spinner" id="searchSpinner"></div>
+              <i data-lucide="search" id="searchIcon" style="width:18px;"></i><span>ค้นหา</span>
+            </button>
+          </div>
+          <div id="vaultLoading" class="empty-state" style="display:none;">
+            <div class="spinner dark" style="display:block;"></div>กำลังโหลดรายการไฟล์จาก Rias_Vault...
+          </div>
+          <div id="vaultGrid" class="vault-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: OVERVIEW & REPORTS -->
+    <section id="view-overview" class="view">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon"><i data-lucide="cpu"></i></div><div><div class="stat-label">Multi-Agent Core</div><div class="stat-value">Conflict Check ON</div></div></div>
+        <div class="stat-card"><div class="stat-icon"><i data-lucide="mail"></i></div><div><div class="stat-label">Gmail Auto-Watch</div><div class="stat-value">Active</div></div></div>
+        <div class="stat-card"><div class="stat-icon"><i data-lucide="hard-drive"></i></div><div><div class="stat-label">Item Storage</div><div class="stat-value">Rias_Vault</div></div></div>
+        <div class="stat-card"><div class="stat-icon"><i data-lucide="bell"></i></div><div><div class="stat-label">Discord Alert</div><div class="stat-value">Connected 24/7</div></div></div>
+      </div>
+      <div class="sao-window">
+        <div class="sao-window-header"><div class="sao-window-title"><span class="sao-diamond"></span> <span>SYSTEM AUDIT & REPORTS // ศูนย์สั่งการรายงาน</span></div></div>
+        <div class="sao-window-body">
+          <div class="btn-row">
+            <button class="btn-sao-ok" id="auditBtn" onclick="triggerWeeklyAudit()">
+              <div class="spinner" id="auditSpinner"></div><i data-lucide="shield-check" id="auditIcon" style="width:18px;"></i>
+              <span id="auditText">รัน Weekly Audit (สรุปงานค้าง)</span>
+            </button>
+            <button class="btn-sao-ok btn-sao-alt" id="reportBtn" onclick="triggerMonthlyReport()">
+              <div class="spinner" id="reportSpinner"></div><i data-lucide="file-bar-chart" id="reportIcon" style="width:18px;"></i>
+              <span id="reportText">สรุปรายงานประจำเดือน</span>
+            </button>
+          </div>
+          <div class="response-card" id="reportResult"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile / iPad Portrait Bottom Nav -->
+  <nav class="bottom-orb-nav">
+    <button class="m-orb-item active" data-tab="workspace" onclick="switchTab('workspace')"><div class="m-orb-circle"><i data-lucide="swords" style="width:17px;"></i></div><span>สั่งงาน</span></button>
+    <button class="m-orb-item" data-tab="chat" onclick="switchTab('chat')"><div class="m-orb-circle"><i data-lucide="message-square" style="width:17px;"></i></div><span>แชท</span></button>
+    <button class="m-orb-item" data-tab="calendar" onclick="switchTab('calendar')"><div class="m-orb-circle"><i data-lucide="calendar-days" style="width:17px;"></i></div><span>ปฏิทิน</span></button>
+    <button class="m-orb-item" data-tab="tasks" onclick="switchTab('tasks')"><div class="m-orb-circle"><i data-lucide="check-square" style="width:17px;"></i></div><span>ภารกิจ</span></button>
+    <button class="m-orb-item" data-tab="vault" onclick="switchTab('vault')"><div class="m-orb-circle"><i data-lucide="archive" style="width:17px;"></i></div><span>คลังไฟล์</span></button>
+    <button class="m-orb-item" data-tab="overview" onclick="switchTab('overview')"><div class="m-orb-circle"><i data-lucide="shield" style="width:17px;"></i></div><span>ระบบ</span></button>
+  </nav>
+
+  <script>
+    lucide.createIcons();
+
+    // URL ของ Google Apps Script Web App ของคุณ
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwo7mKQQVJn_qS56R_bNjnduWLqhaIQga45R0oKbTmG6s2pOBMlrNFVUUCCRffhnkrB/exec';
+
+    async function callGAS(action, ...args) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, args })
+      });
+      return await res.json();
+    }
+
+    let selectedFile = null;
+    let calendarLoaded = false;
+    let tasksLoaded = false;
+    let chatLoaded = false;
+    let vaultLoaded = false;
+    let cachedEvents = [];
+    let cachedTasks = [];
+
+    function switchTab(tab) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + tab).classList.add('active');
+      document.querySelectorAll('[data-tab]').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+      if (tab === 'calendar' && !calendarLoaded) loadCalendar();
+      if (tab === 'tasks' && !tasksLoaded) loadTasks();
+      if (tab === 'chat' && !chatLoaded) loadChatHistory();
+      if (tab === 'vault' && !vaultLoaded) loadVaultFiles();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').innerText = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    // ===== Voice-to-Text (ภาษาไทย - ใช้ได้จริงบน GitHub Pages!) =====
+    let recognition = null;
+    let activeMicBtnId = null;
+
+    function toggleVoice(targetInputId, micBtnId) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) { showToast('เบราว์เซอร์นี้ยังไม่รองรับการสั่งงานด้วยเสียงค่ะ'); return; }
+      if (recognition && activeMicBtnId === micBtnId) { recognition.stop(); return; }
+      if (recognition) recognition.stop();
+
+      recognition = new SpeechRec();
+      recognition.lang = 'th-TH';
+      recognition.interimResults = false;
+      recognition.continuous = false;
+      activeMicBtnId = micBtnId;
+
+      const btn = document.getElementById(micBtnId);
+      const input = document.getElementById(targetInputId);
+      recognition.onstart = () => { btn.classList.add('listening'); showToast('กำลังฟังเสียงพูด... พูดภาษาไทยได้เลยค่ะ'); };
+      recognition.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        input.value = (input.value ? input.value + ' ' : '') + transcript;
+        input.focus();
+      };
+      recognition.onerror = () => { showToast('ไม่พบเสียงพูด หรือไม่ได้รับสิทธิ์ไมโครโฟนค่ะ'); };
+      recognition.onend = () => { btn.classList.remove('listening'); activeMicBtnId = null; recognition = null; };
+      recognition.start();
+    }
+
+    // ===== Calendar + Edit Modal =====
+    function loadCalendar() {
+      const loading = document.getElementById('calendarLoading');
+      const list = document.getElementById('calendarList');
+      loading.style.display = 'block'; list.innerHTML = '';
+
+      callGAS('getCalendarEvents', 30)
+        .then(res => {
+          loading.style.display = 'none'; calendarLoaded = true;
+          cachedEvents = res.events || [];
+          if (!res.success || cachedEvents.length === 0) {
+            list.innerHTML = '<div class="empty-state">ยังไม่มีนัดหมายใน 30 วันข้างหน้าค่ะ</div>';
+            return;
+          }
+          const months = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+          list.innerHTML = cachedEvents.map((ev, idx) => {
+            const parts = ev.dateLabel.split('/');
+            const day = parts[0];
+            const monthName = months[parseInt(parts[1], 10) - 1] || parts[1];
+            const locHtml = ev.location ? `<span><i data-lucide="map-pin" style="width:13px;"></i> ${ev.location}</span>` : '';
+            return `
+              <div class="event-item">
+                <div class="event-date-box"><div class="day">${day}</div><div class="month">${monthName}</div></div>
+                <div class="event-details">
+                  <div class="event-title">${ev.title}</div>
+                  <div class="event-meta"><span><i data-lucide="clock" style="width:13px;"></i> ${ev.timeLabel}</span>${locHtml}</div>
+                </div>
+                <button class="btn-outline" onclick="openEditModal(${idx})"><i data-lucide="pencil" style="width:14px;"></i> แก้ไข</button>
+              </div>`;
+          }).join('');
+          lucide.createIcons();
+        })
+        .catch(err => {
+          loading.style.display = 'none';
+          list.innerHTML = `<div class="empty-state" style="color:var(--danger);">โหลดปฏิทินไม่สำเร็จ: ${err.message}</div>`;
+        });
+    }
+
+    function openEditModal(index) {
+      const ev = cachedEvents[index];
+      if (!ev) return;
+      document.getElementById('editEventId').value = ev.id;
+      document.getElementById('editTitle').value = ev.title;
+      document.getElementById('editDate').value = ev.dateIso;
+      document.getElementById('editStart').value = ev.startTimeIso;
+      document.getElementById('editEnd').value = ev.endTimeIso;
+      document.getElementById('editLocation').value = ev.location || '';
+      document.getElementById('editModal').classList.add('show');
+    }
+
+    function closeEditModal() { document.getElementById('editModal').classList.remove('show'); }
+
+    function saveEventEdit() {
+      const payload = {
+        id: document.getElementById('editEventId').value,
+        title: document.getElementById('editTitle').value.trim(),
+        date: document.getElementById('editDate').value,
+        startTime: document.getElementById('editStart').value,
+        endTime: document.getElementById('editEnd').value,
+        location: document.getElementById('editLocation').value.trim()
+      };
+      if (!payload.title || !payload.date || !payload.startTime || !payload.endTime) { showToast('กรุณากรอกข้อมูลวันและเวลาให้ครบค่ะ'); return; }
+      const btn = document.getElementById('saveEditBtn'), sp = document.getElementById('saveEditSpinner');
+      btn.disabled = true; sp.style.display = 'block';
+
+      callGAS('updateCalendarEvent', payload)
+        .then(res => {
+          btn.disabled = false; sp.style.display = 'none';
+          if (res.success) { closeEditModal(); showToast(res.message); loadCalendar(); } else showToast(res.message);
+        })
+        .catch(err => { btn.disabled = false; sp.style.display = 'none'; showToast('เกิดข้อผิดพลาด: ' + err.message); });
+    }
+
+    // ===== Chat =====
+    function appendChatBubble(role, text, time = '') {
+      const box = document.getElementById('chatBox');
+      const div = document.createElement('div');
+      div.className = 'chat-msg ' + (role === 'user' ? 'user' : 'model');
+      div.innerText = text;
+      if (time) {
+        const t = document.createElement('span'); t.className = 'chat-time'; t.innerText = time; div.appendChild(t);
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function loadChatHistory() {
+      const box = document.getElementById('chatBox');
+      box.innerHTML = '<div class="empty-state">กำลังซิงก์ประวัติการสนทนา...</div>';
+      callGAS('getChatHistory', 30)
+        .then(res => {
+          chatLoaded = true; box.innerHTML = '';
+          if (!res.messages || res.messages.length === 0) {
+            appendChatBubble('model', 'Link Start! สวัสดีค่ะ มีเรื่องอะไรอยากคุยหรือให้ Rias ช่วยเช็กตารางงานไหมคะ?');
+            return;
+          }
+          res.messages.forEach(m => appendChatBubble(m.role, m.text, m.timestamp));
+        })
+        .catch(err => { box.innerHTML = `<div class="empty-state" style="color:var(--danger);">โหลดแชทไม่สำเร็จ: ${err.message}</div>`; });
+    }
+
+    function sendChat() {
+      const input = document.getElementById('chatInput');
+      const msg = input.value.trim();
+      if (!msg) return;
+      const btn = document.getElementById('chatSendBtn'), sp = document.getElementById('chatSpinner'), ic = document.getElementById('chatIcon');
+      appendChatBubble('user', msg); input.value = '';
+      btn.disabled = true; sp.style.display = 'block'; ic.style.display = 'none';
+
+      callGAS('chatWithRias', msg)
+        .then(res => {
+          btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
+          appendChatBubble('model', res.reply || 'ขออภัยค่ะ ไม่สามารถตอบกลับได้', res.time || '');
+        })
+        .catch(err => {
+          btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
+          appendChatBubble('model', 'System Error: ' + err.message);
+        });
+    }
+
+    function onClearChat() {
+      if (!confirm('ต้องการล้างประวัติการสนทนาทั้งหมดใช่ไหมคะ?')) return;
+      callGAS('clearChatHistory').then(() => {
+        document.getElementById('chatBox').innerHTML = '';
+        appendChatBubble('model', 'ล้างประวัติการสนทนาเรียบร้อยแล้วค่ะ เริ่มคุยเรื่องใหม่ได้เลยนะคะ');
+        showToast('ล้างประวัติแชทเรียบร้อยแล้วค่ะ');
+      });
+    }
+
+    // ===== Tasks =====
+    function loadTasks() {
+      const loading = document.getElementById('tasksLoading');
+      const list = document.getElementById('tasksList');
+      loading.style.display = 'block'; list.innerHTML = '';
+
+      callGAS('getTasksList')
+        .then(res => {
+          loading.style.display = 'none'; tasksLoaded = true;
+          if (!res.success || !res.tasks || res.tasks.length === 0) {
+            list.innerHTML = '<div class="empty-state">ยังไม่มีภารกิจในแท็บ Tasks ค่ะ</div>';
+            return;
+          }
+          cachedTasks = res.tasks;
+          renderTasks();
+        })
+        .catch(err => {
+          loading.style.display = 'none';
+          list.innerHTML = `<div class="empty-state" style="color:var(--danger);">โหลดรายการภารกิจไม่สำเร็จ: ${err.message}</div>`;
+        });
+    }
+
+    function renderTasks() {
+      const list = document.getElementById('tasksList');
+      const pending = cachedTasks.filter(t => t.status !== 'เสร็จแล้ว');
+      const done = cachedTasks.filter(t => t.status === 'เสร็จแล้ว');
+
+      const buildItem = (t, isDone) => `
+        <div class="task-item ${isDone ? 'done' : ''}" id="task-row-${t.rowNumber}">
+          <input type="checkbox" class="task-checkbox" ${isDone ? 'checked' : ''} onchange="onToggleTask(${t.rowNumber}, this.checked, ${t.statusCol || 5})">
+          <div class="task-info">
+            <div class="task-title">${t.title}</div>
+            <div class="task-meta">
+              <span>${t.datetime}</span>
+              ${t.location ? `<span>• ${t.location}</span>` : ''}
+            </div>
+          </div>
+          <span class="task-badge">${t.category}</span>
+        </div>`;
+
+      let html = `<div style="font-size:13px;font-weight:700;color:var(--sao-blue-dark);margin:4px 0 8px;">ยังไม่เสร็จ (${pending.length})</div>`;
+      html += pending.length ? pending.map(t => buildItem(t, false)).join('') : '<div class="empty-state" style="padding:16px;">เคลียร์ภารกิจครบหมดแล้วค่ะ 🎉</div>';
+
+      html += `<div style="font-size:13px;font-weight:700;color:var(--text-muted);margin:20px 0 8px;padding-top:14px;border-top:1px dashed var(--border-silver);">เสร็จแล้ว (${done.length})</div>`;
+      html += done.length ? done.map(t => buildItem(t, true)).join('') : '<div class="empty-state" style="padding:12px;">ยังไม่มีรายการที่เสร็จแล้ว</div>';
+
+      list.innerHTML = html;
+    }
+
+    function onToggleTask(rowNumber, isChecked, statusCol) {
+      const newStatus = isChecked ? 'เสร็จแล้ว' : 'รอดำเนินการ';
+      const target = cachedTasks.find(t => t.rowNumber === rowNumber);
+      if (target) { target.status = newStatus; renderTasks(); }
+      callGAS('toggleTaskStatus', rowNumber, newStatus, statusCol)
+        .then(() => showToast(isChecked ? 'ย้ายไปหมวดเสร็จแล้วค่ะ' : 'ย้ายกลับมาหมวดยังไม่เสร็จแล้ว'))
+        .catch(err => showToast('อัปเดตไม่สำเร็จ: ' + err.message));
+    }
+
+    // ===== Vault =====
+    function loadVaultFiles() {
+      const q = document.getElementById('searchInput').value.trim();
+      const loading = document.getElementById('vaultLoading');
+      const grid = document.getElementById('vaultGrid');
+      loading.style.display = 'block'; grid.innerHTML = '';
+
+      callGAS('getVaultFiles', q)
+        .then(res => {
+          loading.style.display = 'none'; vaultLoaded = true;
+          if (!res.success || !res.files || res.files.length === 0) {
+            grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">ไม่พบไฟล์ในคลัง Rias_Vault ค่ะ</div>';
+            return;
+          }
+          grid.innerHTML = res.files.map(f => {
+            const thumb = f.isImage
+              ? `<img src="${f.thumbUrl}" alt="${f.name}" loading="lazy">`
+              : `<i data-lucide="${f.mimeType.includes('document') ? 'file-text' : f.mimeType.includes('spreadsheet') ? 'table' : f.mimeType.includes('pdf') ? 'file-type-2' : 'file'}" style="width:42px;height:42px;"></i>`;
+            const onClickCard = f.isImage ? `openLightbox('${f.thumbUrl}', '${f.url}')` : `window.open('${f.url}', '_blank')`;
+            return `
+              <div class="vault-card" onclick="${onClickCard}">
+                <div class="vault-thumb">${thumb}</div>
+                <div class="vault-info">
+                  <div class="vault-name">${f.name}</div>
+                  <div class="vault-meta">${f.date} • ${f.sizeKB} KB</div>
+                </div>
+                <div class="vault-actions" onclick="event.stopPropagation()"><a href="${f.url}" target="_blank">เปิดดูไฟล์</a></div>
+              </div>`;
+          }).join('');
+          lucide.createIcons();
+        })
+        .catch(err => {
+          loading.style.display = 'none';
+          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;color:var(--danger);">โหลดคลังไฟล์ไม่สำเร็จ: ${err.message}</div>`;
+        });
+    }
+
+    function openLightbox(imgUrl, driveUrl) {
+      document.getElementById('lightboxImg').src = imgUrl;
+      document.getElementById('lightboxOpenUrl').href = driveUrl;
+      document.getElementById('imageLightbox').classList.add('show');
+    }
+    function closeLightbox() {
+      document.getElementById('imageLightbox').classList.remove('show');
+      document.getElementById('lightboxImg').src = '';
+    }
+
+    // ===== Reports =====
+    function triggerWeeklyAudit() {
+      const btn = document.getElementById('auditBtn'), sp = document.getElementById('auditSpinner'), ic = document.getElementById('auditIcon'), box = document.getElementById('reportResult');
+      btn.disabled = true; sp.style.display = 'block'; ic.style.display = 'none'; box.style.display = 'none'; box.classList.remove('error');
+      callGAS('runWeeklyAudit')
+        .then(res => {
+          btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
+          box.style.display = 'block'; box.innerText = res.message || 'ส่งเข้า Discord เรียบร้อยแล้วค่ะ';
+          if (!res.success) box.classList.add('error'); else showToast('ส่ง Weekly Audit เข้า Discord แล้วค่ะ!');
+        })
+        .catch(err => {
+          btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
+          box.style.display = 'block'; box.classList.add('error'); box.innerText = 'เกิดข้อผิดพลาด: ' + err.message;
+        });
+    }
+
+    function triggerMonthlyReport() {
+      const btn = document.getElementById('reportBtn'), sp = document.getElementById('reportSpinner'), ic = document.getElementById('reportIcon'), box = document.getElementById('reportResult');
+      btn.disabled = true; sp.style.display = 'block'; ic.style.display = 'none'; box.style.display = 'none'; box.classList.remove('error');
+      callGAS('generateMonthlyReport')
+        .then(res => {
+          btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
+          box.style.display = 'block'; box.innerText = res.message || 'ส่งรายงานเข้า Discord เรียบร้อยแล้วค่ะ';
+          if (!res.success) box.classList.add('error'); else showToast('ส่งรายงานประจำเดือนเข้า Discord แล้วค่ะ!');
+        })
+        .catch(err => {
+          btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
+          box.style.display = 'block'; box.classList.add('error'); box.innerText = 'เกิดข้อผิดพลาด: ' + err.message;
+        });
+    }
+
+    // ===== Workspace Upload & Submit =====
+    const dz = document.getElementById('dropzone');
+    ['dragenter', 'dragover'].forEach(evt => dz.addEventListener(evt, e => { e.preventDefault(); dz.classList.add('dragover'); }));
+    ['dragleave', 'drop'].forEach(evt => dz.addEventListener(evt, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
+    dz.addEventListener('drop', e => { if (e.dataTransfer.files.length) handleFileSelect(e.dataTransfer.files[0]); });
+
+    function handleFileSelect(file) {
+      if (!file) return;
+      selectedFile = file;
+      document.getElementById('filePreview').style.display = 'flex';
+      document.getElementById('previewName').innerText = file.name;
+      document.getElementById('previewSize').innerText = (file.size / 1024).toFixed(1) + ' KB';
+      const img = document.getElementById('previewImg'), icon = document.getElementById('previewIcon');
+      if (file.type && file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = e => { img.src = e.target.result; img.style.display = 'block'; icon.style.display = 'none'; };
+        reader.readAsDataURL(file);
+      } else { img.style.display = 'none'; icon.style.display = 'flex'; }
+    }
+
+    function clearFile(e) {
+      if (e) e.stopPropagation();
+      selectedFile = null;
+      document.getElementById('fileInput').value = '';
+      document.getElementById('filePreview').style.display = 'none';
+    }
+
+    function submitWorkspace() {
+      const text = document.getElementById('userText').value.trim();
+      if (!text && !selectedFile) { showToast('กรุณาพิมพ์ข้อความหรือแนบไฟล์ก่อนส่งค่ะ'); return; }
+      const btn = document.getElementById('submitBtn'), sp = document.getElementById('submitSpinner'), ic = document.getElementById('submitIcon'), bt = document.getElementById('submitText'), resBox = document.getElementById('workspaceResult');
+      btn.disabled = true; sp.style.display = 'block'; ic.style.display = 'none';
+      bt.innerText = 'SYSTEM PROCESSING // กำลังวิเคราะห์...'; resBox.style.display = 'none'; resBox.classList.remove('error');
+      if (selectedFile) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          callServer({ mode: 'send', text: text, file: { name: selectedFile.name, mimeType: selectedFile.type || 'application/octet-stream', base64: e.target.result.split(',')[1] } });
+        };
+        reader.readAsDataURL(selectedFile);
+      } else {
+        callServer({ mode: 'send', text: text, file: null });
+      }
+    }
+
+    function callServer(payload) {
+      callGAS('processUserInput', payload)
+        .then(res => {
+          document.getElementById('submitBtn').disabled = false;
+          document.getElementById('submitSpinner').style.display = 'none';
+          document.getElementById('submitIcon').style.display = 'inline-block';
+          document.getElementById('submitText').innerText = 'starts';
+          const box = document.getElementById('workspaceResult');
+          box.style.display = 'block'; box.innerText = res.message || 'ดำเนินการเรียบร้อยค่ะ';
+          if (!res.success) box.classList.add('error');
+          else {
+            showToast('Rias จัดการข้อมูลเรียบร้อยแล้วค่ะ!');
+            document.getElementById('userText').value = '';
+            clearFile();
+            calendarLoaded = false; tasksLoaded = false; vaultLoaded = false;
+          }
+        })
+        .catch(err => {
+          document.getElementById('submitBtn').disabled = false;
+          document.getElementById('submitSpinner').style.display = 'none';
+          document.getElementById('submitIcon').style.display = 'inline-block';
+          document.getElementById('submitText').innerText = 'starts';
+          const box = document.getElementById('workspaceResult');
+          box.style.display = 'block'; box.classList.add('error'); box.innerText = 'เกิดข้อผิดพลาด: ' + err.message;
+        });
+    }
+  </script>
 </body>
 </html>
