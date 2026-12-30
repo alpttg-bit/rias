@@ -478,7 +478,7 @@
     </div>
   </div>
 
-  <!-- SAO Top-Left Player Status HUD (หลอด HP = โทเคนคงเหลือรายวัน) -->
+  <!-- SAO Top-Left Player Status HUD -->
   <div class="sao-hud-bar">
     <div class="hud-avatar-ring"><img src="https://i.ibb.co/4nMBRtqh/Sinon-GGO.webp" alt="Shinon"></div>
     <div class="hud-stats">
@@ -703,8 +703,8 @@
 
     const API_URL = 'https://script.google.com/macros/s/AKfycbwo7mKQQVJn_qS56R_bNjnduWLqhaIQga45R0oKbTmG6s2pOBMlrNFVUUCCRffhnkrB/exec';
 
-    // ===== ระบบหลอด HP โทเคนรายวัน (แก้ไขเพดานได้ตามต้องการ) =====
-    const DAILY_TOKEN_LIMIT = 100000; // เพดานโทเคนต่อวัน (100k)
+    // ===== ระบบหลอด HP โทเคนรายวัน =====
+    const DAILY_TOKEN_LIMIT = 100000;
 
     function getTodayKey() {
       const d = new Date();
@@ -723,7 +723,6 @@
     }
 
     function addTokenUsage(textInput, textOutput) {
-      // ประมาณการโทเคน (ภาษาไทย/อังกฤษเฉลี่ย ~2.5 ตัวอักษร = 1 โทเคน + overhead ระบบ)
       const inLen = (textInput || '').length;
       const outLen = (textOutput || '').length;
       const estimated = Math.max(250, Math.ceil((inLen + outLen) / 2.5) + 300);
@@ -761,9 +760,74 @@
       localStorage.setItem('shinon_token_used', '0');
       updateTokenHpUI();
       showToast('รีเซ็ตหลอด HP โทเคนกลับเป็น 100% แล้วค่ะ!');
+      playShinonClip('joy');
     }
 
     updateTokenHpUI();
+
+    // ===== คลังไฟล์เสียง Shinon จากโฟลเดอร์ ./sounds/ =====
+    let voiceReplyEnabled = true;
+    let currentAudioObj = null;
+
+    const SHINON_SFX = {
+      greeting: ['./sounds/08015_Greeting_0.wav', './sounds/08115_Greeting_RND.wav'],
+      agree:    ['./sounds/08026_Agree_2.wav', './sounds/09005_QuickResponce_3.wav'],
+      deny:     ['./sounds/08052_Deny_K1.wav', './sounds/08127_Deny_RND.wav'],
+      joy:      ['./sounds/08100_Joy_RND.wav', './sounds/08139_Pleasure_KRND.wav'],
+      shy:      ['./sounds/08022_Shy_1.wav', './sounds/08048_Shy_K1.wav', './sounds/08121_Shy_RND.wav'],
+      surprise: ['./sounds/08145_Surprise_KRND.wav'],
+      sadness:  ['./sounds/08037_Sadness_K0.wav'],
+      ask:      ['./sounds/08153_Ask_KRND.wav'],
+      join:     ['./sounds/08055_Join_0.wav'],
+      extra:    [
+        './sounds/UCR010_CV.acb.00307.wav',
+        './sounds/UCR010_CV.acb.00312.wav',
+        './sounds/UCR010_CV.acb.00313.wav',
+        './sounds/UCR010_CV.acb.00319.wav',
+        './sounds/UCR010_CV.acb.00322.wav'
+      ]
+    };
+
+    function pickVoiceMood(text) {
+      const t = String(text || '').toLowerCase();
+      if (/สวัสดี|link start|เปิดระบบ|ยินดี/.test(t)) return 'greeting';
+      if (/ขอโทษ|ไม่พบ|ไม่สำเร็จ|error|ผิดพลาด|ล้มเหลว/.test(t)) return 'sadness';
+      if (/ต้องการ|ไหมคะ|แบบไหน|เลือก/.test(t)) return 'ask';
+      if (/บันทึกเรียบร้อย|เสร็จแล้ว|สำเร็จ|เรียบร้อย|รับทราบ/.test(t)) return 'joy';
+      if (/ตกลง|ได้เลย|โอเค|เข้าใจแล้ว/.test(t)) return 'agree';
+      if (/ไม่|ยกเลิก|ปิด/.test(t)) return 'deny';
+      if (/เขิน|น่ารัก|ชม/.test(t)) return 'shy';
+      if (/ว้าว|ตกใจ|แจ้งเตือน|alert/.test(t)) return 'surprise';
+      if (/เข้าร่วม|เริ่ม|เปิด/.test(t)) return 'join';
+      return 'extra';
+    }
+
+    function playShinonClip(mood) {
+      if (!voiceReplyEnabled) return;
+      const list = SHINON_SFX[mood] || SHINON_SFX.extra;
+      const url = list[Math.floor(Math.random() * list.length)];
+      if (currentAudioObj) { currentAudioObj.pause(); currentAudioObj = null; }
+      currentAudioObj = new Audio(url);
+      currentAudioObj.volume = 0.85;
+      currentAudioObj.play().catch(() => {});
+    }
+
+    function toggleVoiceReply() {
+      voiceReplyEnabled = !voiceReplyEnabled;
+      const btn = document.getElementById('voiceToggleBtn');
+      btn.innerText = voiceReplyEnabled ? '🔊 VOICE: ON' : '🔇 VOICE: OFF';
+      btn.style.color = voiceReplyEnabled ? '#0284c7' : '#64748b';
+      if (!voiceReplyEnabled) {
+        if (currentAudioObj) { currentAudioObj.pause(); currentAudioObj = null; }
+      } else {
+        playShinonClip('greeting');
+      }
+    }
+
+    function shinonSpeak(text) {
+      if (!voiceReplyEnabled || !text) return;
+      playShinonClip(pickVoiceMood(text));
+    }
 
     // ===== JSONP / POST API Caller =====
     function callGAS(action, ...args) {
@@ -808,54 +872,6 @@
     let cachedEvents = [];
     let cachedTasks = [];
 
-    // ===== ระบบเสียงพูด Shinon (ElevenLabs + Fallback เบราว์เซอร์) =====
-    let voiceReplyEnabled = true;
-    let currentAudioObj = null;
-
-    function toggleVoiceReply() {
-      voiceReplyEnabled = !voiceReplyEnabled;
-      const btn = document.getElementById('voiceToggleBtn');
-      btn.innerText = voiceReplyEnabled ? '🔊 VOICE: ON' : '🔇 VOICE: OFF';
-      btn.style.color = voiceReplyEnabled ? '#0284c7' : '#64748b';
-      if (!voiceReplyEnabled) {
-        if (currentAudioObj) { currentAudioObj.pause(); currentAudioObj = null; }
-        if (window.speechSynthesis) window.speechSynthesis.cancel();
-      } else {
-        shinonSpeak('เปิดระบบเสียงแล้วค่ะ');
-      }
-    }
-
-    function speakFallbackBrowser(text) {
-      if (!('speechSynthesis' in window) || !text) return;
-      window.speechSynthesis.cancel();
-      const cleanText = String(text).replace(/[*_#`~>]/g, '').replace(/https?:\/\/\S+/g, 'ลิงก์').replace(/\n+/g, ' ').trim();
-      const utter = new SpeechSynthesisUtterance(cleanText);
-      utter.lang = 'th-TH';
-      utter.rate = 1.08;
-      utter.pitch = 1.22;
-      const voices = window.speechSynthesis.getVoices();
-      const thVoice = voices.find(v => v.lang.includes('th') && /female|kanya|premwadee|narisa/i.test(v.name)) || voices.find(v => v.lang.includes('th'));
-      if (thVoice) utter.voice = thVoice;
-      window.speechSynthesis.speak(utter);
-    }
-
-    function shinonSpeak(text) {
-      if (!voiceReplyEnabled || !text) return;
-      if (currentAudioObj) { currentAudioObj.pause(); currentAudioObj = null; }
-      if (window.speechSynthesis) window.speechSynthesis.cancel();
-
-      callGAS('getShinonVoiceAudio', text)
-        .then(res => {
-          if (res && res.success && res.audioBase64) {
-            currentAudioObj = new Audio('data:audio/mpeg;base64,' + res.audioBase64);
-            currentAudioObj.play().catch(() => speakFallbackBrowser(text));
-          } else {
-            speakFallbackBrowser(text);
-          }
-        })
-        .catch(() => speakFallbackBrowser(text));
-    }
-
     function switchTab(tab) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById('view-' + tab).classList.add('active');
@@ -893,14 +909,14 @@
       const input = document.getElementById(targetInputId);
       let gotSpeech = false;
 
-      recognition.onstart = () => { btn.classList.add('listening'); showToast('Shinon กำลังฟังอยู่ค่ะ พูดภาษาไทยได้เลย'); };
+      recognition.onstart = () => { btn.classList.add('listening'); showToast('Shinon กำลังฟังอยู่ค่ะ พูดภาษาไทยได้เลย'); playShinonClip('ask'); };
       recognition.onresult = (e) => {
         gotSpeech = true;
         const transcript = e.results[0][0].transcript;
         input.value = (input.value ? input.value + ' ' : '') + transcript;
         input.focus();
       };
-      recognition.onerror = () => { showToast('ไม่พบเสียงพูด หรือไม่ได้รับสิทธิ์ไมโครโฟนค่ะ'); };
+      recognition.onerror = () => { showToast('ไม่พบเสียงพูด หรือไม่ได้รับสิทธิ์ไมโครโฟนค่ะ'); playShinonClip('sadness'); };
       recognition.onend = () => {
         btn.classList.remove('listening');
         activeMicBtnId = null;
@@ -925,7 +941,7 @@
       toggleConfirmFields();
       document.getElementById('confirmModal').classList.add('show');
       lucide.createIcons();
-      shinonSpeak(q);
+      playShinonClip('ask');
     }
 
     function toggleConfirmFields() {
@@ -961,11 +977,12 @@
           if (!res.success) {
             box.classList.add('error');
             showToast(res.message || 'บันทึกไม่สำเร็จ');
+            playShinonClip('sadness');
           } else {
             box.classList.remove('error');
             closeConfirmModal();
             showToast('Shinon บันทึกเรียบร้อยแล้วค่ะ!');
-            shinonSpeak('บันทึกเรียบร้อยแล้วค่ะ');
+            playShinonClip('joy');
             document.getElementById('userText').value = '';
             pendingFilePayload = null;
             clearFile();
@@ -975,6 +992,7 @@
         .catch(err => {
           btn.disabled = false; sp.style.display = 'none';
           showToast('เกิดข้อผิดพลาด: ' + err.message);
+          playShinonClip('sadness');
         });
     }
 
@@ -1046,7 +1064,7 @@
       callGAS('updateCalendarEvent', payload)
         .then(res => {
           btn.disabled = false; sp.style.display = 'none';
-          if (res.success) { closeEditModal(); showToast(res.message); shinonSpeak(res.message); loadCalendar(); } else showToast(res.message);
+          if (res.success) { closeEditModal(); showToast(res.message); playShinonClip('agree'); loadCalendar(); } else { showToast(res.message); playShinonClip('sadness'); }
         })
         .catch(err => { btn.disabled = false; sp.style.display = 'none'; showToast('เกิดข้อผิดพลาด: ' + err.message); });
     }
@@ -1092,12 +1110,13 @@
           btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
           const replyText = res.reply || 'ขออภัยค่ะ ไม่สามารถตอบกลับได้';
           appendChatBubble('model', replyText, res.time || '');
-          addTokenUsage(msg, replyText); // หักหลอด HP โทเคน
+          addTokenUsage(msg, replyText);
           shinonSpeak(replyText);
         })
         .catch(err => {
           btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
           appendChatBubble('model', 'System Error: ' + err.message);
+          playShinonClip('sadness');
         });
     }
 
@@ -1107,6 +1126,7 @@
         document.getElementById('chatBox').innerHTML = '';
         appendChatBubble('model', 'ล้างประวัติการสนทนาเรียบร้อยแล้วค่ะ เริ่มคุยเรื่องใหม่ได้เลยนะคะ');
         showToast('ล้างประวัติแชทเรียบร้อยแล้วค่ะ');
+        playShinonClip('agree');
       });
     }
 
@@ -1164,7 +1184,7 @@
       const target = cachedTasks.find(t => t.rowNumber === rowNumber);
       if (target) { target.status = newStatus; renderTasks(); }
       callGAS('toggleTaskStatus', rowNumber, newStatus, statusCol)
-        .then(() => showToast(isChecked ? 'ย้ายไปหมวดเสร็จแล้วค่ะ' : 'ย้ายกลับมาหมวดยังไม่เสร็จแล้ว'))
+        .then(() => { showToast(isChecked ? 'ย้ายไปหมวดเสร็จแล้วค่ะ' : 'ย้ายกลับมาหมวดยังไม่เสร็จแล้ว'); playShinonClip(isChecked ? 'joy' : 'agree'); })
         .catch(err => showToast('อัปเดตไม่สำเร็จ: ' + err.message));
     }
 
@@ -1223,7 +1243,7 @@
         .then(res => {
           btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
           box.style.display = 'block'; box.innerText = res.message || 'ส่งเข้า Discord เรียบร้อยแล้วค่ะ';
-          if (!res.success) box.classList.add('error'); else { showToast('ส่ง Weekly Audit เข้า Discord แล้วค่ะ!'); addTokenUsage('audit', res.message || ''); }
+          if (!res.success) { box.classList.add('error'); playShinonClip('sadness'); } else { showToast('ส่ง Weekly Audit เข้า Discord แล้วค่ะ!'); addTokenUsage('audit', res.message || ''); playShinonClip('joy'); }
         })
         .catch(err => {
           btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
@@ -1238,7 +1258,7 @@
         .then(res => {
           btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
           box.style.display = 'block'; box.innerText = res.message || 'ส่งรายงานเข้า Discord เรียบร้อยแล้วค่ะ';
-          if (!res.success) box.classList.add('error'); else { showToast('ส่งรายงานประจำเดือนเข้า Discord แล้วค่ะ!'); addTokenUsage('report', res.message || ''); }
+          if (!res.success) { box.classList.add('error'); playShinonClip('sadness'); } else { showToast('ส่งรายงานประจำเดือนเข้า Discord แล้วค่ะ!'); addTokenUsage('report', res.message || ''); playShinonClip('joy'); }
         })
         .catch(err => {
           btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
@@ -1305,9 +1325,10 @@
             const box = document.getElementById('workspaceResult');
             box.style.display = 'block'; box.classList.add('error');
             box.innerText = res.message || 'วิเคราะห์ไม่สำเร็จค่ะ';
+            playShinonClip('sadness');
             return;
           }
-          addTokenUsage(payload.text || '', JSON.stringify(res.analysis || {})); // หักหลอด HP โทเคน
+          addTokenUsage(payload.text || '', JSON.stringify(res.analysis || {}));
           openConfirmModal(res.analysis);
         })
         .catch(err => {
@@ -1318,6 +1339,7 @@
           const box = document.getElementById('workspaceResult');
           box.style.display = 'block'; box.classList.add('error');
           box.innerText = 'เกิดข้อผิดพลาด: ' + err.message;
+          playShinonClip('sadness');
         });
     }
   </script>
