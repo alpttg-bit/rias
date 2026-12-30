@@ -3,213 +3,1019 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>SHINON // GGO Aim Trainer</title>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>SAO // AINCRAD 100 FLOORS (Top-Down RPG)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-base: #eef4f9;
+      --bg-dark: #0b1120;
+      --panel: rgba(255, 255, 255, 0.94);
       --sao-blue: #0ea5e9;
-      --sao-blue-deep: #0284c7;
       --sao-blue-dark: #0369a1;
+      --sao-green: #22c55e;
+      --sao-amber: #f59e0b;
+      --sao-red: #ef4444;
       --text-main: #0f172a;
-      --border-silver: #cbd5e1;
-      --danger: #ef4444;
+      --border: #cbd5e1;
     }
     * { box-sizing: border-box; font-family: 'Prompt', sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center;
-      background-color: var(--bg-base); color: var(--text-main); overflow: hidden;
-      background-image:
-        radial-gradient(circle at 80% 20%, rgba(14, 165, 233, 0.14), transparent 40%),
-        linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
-      background-size: 100% 100%, 36px 36px, 36px 36px;
+      margin: 0; background: #090d16; color: var(--text-main);
+      overflow: hidden; width: 100vw; height: 100vh; display: flex; flex-direction: column;
     }
-    .hud-font { font-family: 'Orbitron', 'Prompt', sans-serif; letter-spacing: 0.8px; }
+    .hud-font { font-family: 'Orbitron', 'Prompt', sans-serif; letter-spacing: 0.7px; }
 
-    .top-bar {
-      width: 100%; max-width: 900px; padding: 14px 20px;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      background: rgba(255,255,255,0.92); border-bottom: 2px solid var(--sao-blue);
-      box-shadow: 0 4px 16px rgba(15,23,42,0.06);
-    }
-    .back-btn {
-      text-decoration: none; background: #fff; border: 1.5px solid var(--border-silver);
-      color: var(--text-main); padding: 7px 14px; border-radius: 4px; font-size: 13px; font-weight: 600;
-      display: inline-flex; align-items: center; gap: 6px; transition: 0.2s;
-    }
-    .back-btn:hover { border-color: var(--sao-blue); color: var(--sao-blue-dark); background: #f0f9ff; }
-
-    .stats { display: flex; gap: 16px; font-size: 14px; font-weight: 700; }
-    .stat-pill {
-      background: #f0f9ff; border: 1px solid #bae6fd; padding: 5px 12px; border-radius: 4px;
-      color: var(--sao-blue-dark);
+    canvas {
+      display: block; width: 100%; height: 100%; background: #1e293b; cursor: crosshair;
     }
 
-    .arena-wrap {
-      flex: 1; width: 100%; max-width: 900px; padding: 18px; display: flex; flex-direction: column;
+    /* SAO Top-Left Player Status HUD */
+    .sao-hud {
+      position: fixed; top: 14px; left: 14px; z-index: 30;
+      display: flex; align-items: center; gap: 10px;
+      background: var(--panel); border: 1.5px solid var(--border); border-left: 4px solid var(--sao-blue);
+      padding: 8px 16px 8px 10px; border-radius: 4px 22px 22px 4px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
     }
-    .arena {
-      position: relative; flex: 1; min-height: 440px; width: 100%;
-      background: rgba(255,255,255,0.88); border: 2px solid var(--sao-blue); border-radius: 8px;
-      box-shadow: 0 12px 30px rgba(14,165,233,0.12); overflow: hidden; cursor: crosshair;
+    .hud-avatar {
+      width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--sao-blue);
+      object-fit: cover; background: #fff;
+    }
+    .hud-info { display: flex; flex-direction: column; gap: 3px; min-width: 175px; }
+    .hud-row1 { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; }
+    .lv-badge { background: #e0f2fe; color: var(--sao-blue-dark); padding: 1px 6px; border-radius: 4px; font-size: 10.5px; }
+    .bar-bg { width: 100%; height: 8px; background: #e2e8f0; border: 1px solid #94a3b8; clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%); }
+    .bar-hp { height: 100%; background: linear-gradient(90deg, #22c55e, #4ade80); transition: width 0.2s; }
+    .bar-hp.mid { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .bar-hp.low { background: linear-gradient(90deg, #ef4444, #f87171); }
+    .bar-exp { height: 5px; background: linear-gradient(90deg, #0ea5e9, #38bdf8); transition: width 0.2s; }
+    .hud-sub { display: flex; justify-content: space-between; font-size: 10px; color: #475569; font-weight: 600; }
+
+    /* Top-Right Zone & Back Button */
+    .top-right-hud {
+      position: fixed; top: 14px; right: 14px; z-index: 30;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+    }
+    .zone-banner {
+      background: var(--panel); border: 1.5px solid var(--border); border-right: 4px solid var(--sao-blue);
+      padding: 7px 14px; border-radius: 4px; text-align: right;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    }
+    .zone-title { font-size: 13px; font-weight: 700; color: var(--text-main); }
+    .zone-sub { font-size: 11px; color: var(--sao-blue-dark); font-weight: 600; }
+    .top-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .sao-btn {
+      background: var(--panel); border: 1.5px solid #94a3b8; color: var(--text-main);
+      padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.25); transition: 0.15s;
+    }
+    .sao-btn:hover { border-color: var(--sao-blue); background: #f0f9ff; color: var(--sao-blue-dark); }
+    .sao-btn.primary { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; border-color: #0369a1; }
+
+    /* Bottom Action & Skill Bar */
+    .bottom-hud {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 30;
+      display: flex; gap: 10px; align-items: center;
+      background: var(--panel); border: 1.5px solid var(--border);
+      padding: 8px 14px; border-radius: 30px; box-shadow: 0 8px 25px rgba(0,0,0,0.35);
+    }
+    .skill-btn {
+      width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--sao-blue);
+      background: #f0f9ff; color: var(--sao-blue-dark); font-weight: 700; font-size: 11px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; position: relative; overflow: hidden;
+    }
+    .skill-btn:active { transform: scale(0.93); }
+    .skill-btn.atk {
+      width: 58px; height: 58px; background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: #fff; border-color: #0369a1; font-size: 12px;
+    }
+    .cd-mask {
+      position: absolute; inset: 0; background: rgba(15,23,42,0.65); color: #fff;
+      display: none; align-items: center; justify-content: center; font-size: 12px;
     }
 
-    .target {
-      position: absolute; width: 62px; height: 62px; border-radius: 50%;
-      background: radial-gradient(circle, #ef4444 0%, #ef4444 26%, #fff 28%, #fff 48%, #0ea5e9 50%, #0284c7 100%);
-      border: 2px solid #0369a1; box-shadow: 0 0 18px rgba(14,165,233,0.55);
-      transform: translate(-50%, -50%) scale(0);
-      animation: popIn 0.14s ease forwards; cursor: pointer;
+    /* Virtual Joystick for Mobile / iPad */
+    .joy-zone {
+      position: fixed; bottom: 24px; left: 24px; width: 110px; height: 110px;
+      border-radius: 50%; background: rgba(255,255,255,0.18); border: 2px solid rgba(14,165,233,0.55);
+      z-index: 25; touch-action: none; display: flex; align-items: center; justify-content: center;
     }
-    .target.gold {
-      width: 48px; height: 48px;
-      background: radial-gradient(circle, #f59e0b 0%, #f59e0b 30%, #fff 32%, #fff 55%, #fbbf24 58%, #d97706 100%);
-      border-color: #b45309; box-shadow: 0 0 20px rgba(245,158,11,0.7);
+    .joy-knob {
+      width: 44px; height: 44px; border-radius: 50%; background: rgba(14,165,233,0.85);
+      border: 2px solid #fff; pointer-events: none;
     }
-    @keyframes popIn { to { transform: translate(-50%, -50%) scale(1); } }
 
-    .overlay {
-      position: absolute; inset: 0; background: rgba(238,244,249,0.92); backdrop-filter: blur(4px);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-      text-align: center; padding: 20px; z-index: 10;
+    /* Interactive Prompt Toast */
+    .interact-prompt {
+      position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%); z-index: 35;
+      background: rgba(15,23,42,0.9); color: #38bdf8; border: 1.5px solid #0ea5e9;
+      padding: 8px 18px; border-radius: 20px; font-size: 13px; font-weight: 600;
+      display: none; cursor: pointer; box-shadow: 0 4px 16px rgba(14,165,233,0.4);
     }
-    .overlay img {
-      width: 78px; height: 78px; border-radius: 50%; object-fit: cover;
-      border: 3px solid var(--sao-blue); box-shadow: 0 0 16px rgba(14,165,233,0.35);
+
+    /* SAO Window Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(9,13,22,0.68); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 14px;
     }
-    .overlay h1 { margin: 0; font-size: 22px; color: var(--text-main); }
-    .overlay p { margin: 0; font-size: 14px; color: #64748b; }
-    .start-btn {
-      padding: 12px 32px; font-size: 15px; font-weight: 700; color: #fff;
-      background: linear-gradient(135deg, #0ea5e9, #0284c7); border: 1.5px solid var(--sao-blue-dark);
-      border-radius: 6px; cursor: pointer; box-shadow: 0 6px 18px rgba(14,165,233,0.35);
+    .modal-bg.show { display: flex; }
+    .sao-modal {
+      width: 100%; max-width: 540px; max-height: 86vh; overflow-y: auto;
+      background: #fff; border: 2px solid var(--sao-blue); border-radius: 6px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
     }
-    .start-btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
-    .hit-fx {
-      position: absolute; font-weight: 700; font-size: 16px; color: var(--sao-blue-deep);
-      pointer-events: none; transform: translate(-50%, -50%);
-      animation: floatUp 0.5s ease forwards;
+    .modal-head {
+      background: linear-gradient(90deg, #f0f9ff, #e0f2fe); padding: 12px 16px;
+      border-bottom: 1.5px solid var(--border); display: flex; justify-content: space-between;
+      align-items: center; font-weight: 700; font-size: 15px;
     }
-    @keyframes floatUp {
-      from { opacity: 1; transform: translate(-50%, -50%); }
-      to { opacity: 0; transform: translate(-50%, -120%); }
+    .modal-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .item-card {
+      border: 1.5px solid var(--border); border-radius: 5px; padding: 10px 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: #f8fafc;
     }
+    .rar-Common { color: #475569; }
+    .rar-Rare { color: #0284c7; }
+    .rar-Epic { color: #9333ea; }
+    .rar-Legendary { color: #d97706; }
+    .rar-Mythic { color: #e11d48; }
+
+    .floor-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px;
+      max-height: 320px; overflow-y: auto; padding: 4px;
+    }
+    .floor-btn {
+      padding: 8px 4px; border: 1.5px solid var(--border); border-radius: 4px;
+      background: #f8fafc; font-weight: 700; font-size: 12px; cursor: pointer; text-align: center;
+    }
+    .floor-btn.unlocked { border-color: var(--sao-blue); background: #f0f9ff; color: var(--sao-blue-dark); }
+    .floor-btn.boss { border-color: #f59e0b; background: #fffbeb; color: #b45309; }
+    .floor-btn:disabled { opacity: 0.45; cursor: not-allowed; }
   </style>
 </head>
 <body>
 
-  <div class="top-bar">
-    <a href="./index.html" class="back-btn">⬅ กลับหน้าหลัก Shinon</a>
-    <div class="stats hud-font">
-      <div class="stat-pill">SCORE: <span id="score">0</span></div>
-      <div class="stat-pill">TIME: <span id="timeLeft">30</span>s</div>
-      <div class="stat-pill">BEST: <span id="bestScore">0</span></div>
-    </div>
-  </div>
-
-  <div class="arena-wrap">
-    <div class="arena" id="arena">
-      <div class="overlay" id="overlay">
-        <img src="https://i.ibb.co/4nMBRtqh/Sinon-GGO.webp" alt="Shinon">
-        <h1 class="hud-font">GGO // AIM TRAINER</h1>
-        <p id="overlayDesc">ยิงเป้าสีฟ้า (+10) และเป้าสีทอง (+30) ให้ได้มากที่สุดใน 30 วินาที!</p>
-        <button class="start-btn hud-font" onclick="startGame()">LINK START</button>
+  <!-- HUD ซ้ายบน -->
+  <div class="sao-hud">
+    <img class="hud-avatar" src="https://i.ibb.co/4nMBRtqh/Sinon-GGO.webp" alt="Avatar">
+    <div class="hud-info">
+      <div class="hud-row1">
+        <span class="hud-font">KIRITO // PLAYER</span>
+        <span class="lv-badge hud-font" id="hudLv">LV.1</span>
+      </div>
+      <div class="bar-bg"><div class="bar-hp" id="hudHpBar" style="width:100%"></div></div>
+      <div class="bar-bg" style="height:5px;"><div class="bar-exp" id="hudExpBar" style="width:0%"></div></div>
+      <div class="hud-sub hud-font">
+        <span id="hudHpTxt">HP 200/200</span>
+        <span style="color:#d97706;" id="hudCol">500 Col</span>
       </div>
     </div>
   </div>
 
+  <!-- HUD ขวาบน -->
+  <div class="top-right-hud">
+    <div class="zone-banner">
+      <div class="zone-title hud-font" id="zoneTitle">FLOOR 1 // TOWN OF BEGINNINGS</div>
+      <div class="zone-sub" id="zoneSub">เขตปลอดภัย (Safe Zone) — ฟื้นฟู HP อัตโนมัติ</div>
+    </div>
+    <div class="top-btns">
+      <button class="sao-btn" onclick="openModal('bagModal')">🎒 กระเป๋า & อาวุธ</button>
+      <button class="sao-btn" onclick="openModal('petModal')">🐉 สุ่มสัตว์เลี้ยง</button>
+      <button class="sao-btn" onclick="openModal('questModal')">📜 เควส</button>
+      <button class="sao-btn primary" onclick="openModal('warpModal')">🌀 วาร์ปชั้น 1-100</button>
+      <a href="./index.html" class="sao-btn">⬅ กลับหน้าหลัก</a>
+    </div>
+  </div>
+
+  <!-- ปุ่มโต้ตอบ NPC / เสาวาร์ป / กาชา -->
+  <button class="interact-prompt" id="interactBtn" onclick="triggerInteract()">กดเพื่อโต้ตอบ (E)</button>
+
+  <!-- จอยสติ๊กสำหรับ iPad / มือถือ -->
+  <div class="joy-zone" id="joyZone"><div class="joy-knob" id="joyKnob"></div></div>
+
+  <!-- แถบสกิลด้านล่าง -->
+  <div class="bottom-hud hud-font">
+    <button class="skill-btn" onclick="useSkill(1)">
+      <span>SKILL 1</span><span style="font-size:9px;">Vorpal</span>
+      <div class="cd-mask" id="cd1">0</div>
+    </button>
+    <button class="skill-btn atk" onclick="basicAttack()">
+      <span>SLASH</span><span style="font-size:9px;">[SPACE]</span>
+    </button>
+    <button class="skill-btn" onclick="useSkill(2)">
+      <span>SKILL 2</span><span style="font-size:9px;">Starburst</span>
+      <div class="cd-mask" id="cd2">0</div>
+    </button>
+    <button class="skill-btn" onclick="useSkill(3)" style="border-color:#22c55e;color:#15803d;">
+      <span>HEAL</span><span style="font-size:9px;">Potion</span>
+      <div class="cd-mask" id="cd3">0</div>
+    </button>
+  </div>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- MODAL: วาร์ปชั้น 1-100 -->
+  <div class="modal-bg" id="warpModal" onclick="if(event.target===this)closeModals()">
+    <div class="sao-modal">
+      <div class="modal-head">
+        <span>🌀 TELEPORT GATE // เลือกชั้น Aincrad (1 - 100)</span>
+        <button class="sao-btn" onclick="closeModals()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:13px;color:#475569;">
+          ชั้นที่ปลดล็อกสูงสุดตอนนี้: <strong id="maxFloorTxt" style="color:#0284c7;">ชั้น 1</strong> (ปราบบอสประจำชั้นเพื่อปลดล็อกชั้นถัดไป)
+        </div>
+        <button class="sao-btn primary" style="justify-content:center;" onclick="warpToZone('town', 1)">
+          ⛲ วาร์ปกลับเขตพักผ่อน (Town of Beginnings - Safe Zone)
+        </button>
+        <div class="floor-grid" id="floorGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: กระเป๋า & สวมใส่อาวุธ -->
+  <div class="modal-bg" id="bagModal" onclick="if(event.target===this)closeModals()">
+    <div class="sao-modal">
+      <div class="modal-head">
+        <span>🎒 INVENTORY // อาวุธและอุปกรณ์</span>
+        <button class="sao-btn" onclick="closeModals()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="playerStatsBox" style="background:#f0f9ff;padding:10px;border-radius:5px;font-size:13px;border:1px solid #bae6fd;"></div>
+        <div id="inventoryList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: สุ่มสัตว์เลี้ยง -->
+  <div class="modal-bg" id="petModal" onclick="if(event.target===this)closeModals()">
+    <div class="sao-modal">
+      <div class="modal-head">
+        <span>🐉 FAMILIAR SHRINE // สุ่มสัตว์เลี้ยงคู่หู</span>
+        <button class="sao-btn" onclick="closeModals()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:13px;color:#475569;">
+          สัตว์เลี้ยงจะเดินตามติดตัวคุณตลอดเวลา และช่วยเพิ่มพลังโจมตี + ฟื้นเลือดทุกวินาที!
+        </div>
+        <button class="sao-btn primary" style="justify-content:center;padding:10px;" onclick="rollPetGacha()">
+          ✨ สุ่มไข่สัตว์เลี้ยง (ใช้ 300 Col)
+        </button>
+        <div id="gachaResultBox" style="font-size:13.5px;font-weight:600;color:#0284c7;text-align:center;"></div>
+        <div id="petList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: เควส -->
+  <div class="modal-bg" id="questModal" onclick="if(event.target===this)closeModals()">
+    <div class="sao-modal">
+      <div class="modal-head">
+        <span>📜 QUEST BOARD // กระดานภารกิจ</span>
+        <button class="sao-btn" onclick="closeModals()">✕</button>
+      </div>
+      <div class="modal-body" id="questList"></div>
+    </div>
+  </div>
+
   <script>
-    let score = 0;
-    let timeLeft = 30;
-    let timerId = null;
-    let spawnId = null;
-    let best = parseInt(localStorage.getItem('shinon_aim_best') || '0', 10);
-    document.getElementById('bestScore').innerText = best;
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize);
+    resize();
 
-    const arena = document.getElementById('arena');
-    const overlay = document.getElementById('overlay');
+    // ===== ข้อมูลเซฟเกม (บันทึกอัตโนมัติลงเครื่อง) =====
+    const DEFAULT_STATE = {
+      lv: 1, exp: 0, maxExp: 100,
+      hp: 200, maxHp: 200, baseAtk: 24,
+      col: 600, maxFloor: 1,
+      equippedWeapon: { id: 'w0', name: 'Anneal Blade (ดาบเริ่มต้น)', rarity: 'Common', atk: 12 },
+      inventory: [
+        { id: 'w0', name: 'Anneal Blade (ดาบเริ่มต้น)', rarity: 'Common', atk: 12 }
+      ],
+      pets: [],
+      equippedPet: null,
+      quests: [
+        { id: 'q1', title: 'กำจัดมอนสเตอร์ในดันเจี้ยน 5 ตัว', target: 5, progress: 0, rewardCol: 350, rewardExp: 90, claimed: false, type: 'kill' },
+        { id: 'q2', title: 'พิชิตบอสประจำชั้น 1 (Illfang)', target: 1, progress: 0, rewardCol: 800, rewardExp: 250, claimed: false, type: 'boss' },
+        { id: 'q3', title: 'ไต่หอคอย Aincrad ถึงชั้นที่ 5', target: 5, progress: 1, rewardCol: 2000, rewardExp: 600, claimed: false, type: 'floor' }
+      ]
+    };
 
-    function playShootBeep(isGold) {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = isGold ? 'triangle' : 'sine';
-        osc.frequency.setValueAtTime(isGold ? 980 : 620, ctx.currentTime);
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(); osc.stop(ctx.currentTime + 0.08);
-      } catch (e) {}
+    let state = Object.assign({}, DEFAULT_STATE, JSON.parse(localStorage.getItem('sao_aincrad_save') || '{}'));
+    function saveGame() { localStorage.setItem('sao_aincrad_save', JSON.stringify(state)); }
+
+    // ===== คลังชื่ออาวุธ SAO ดรอปตามระดับ =====
+    const WEAPON_POOL = [
+      { name: 'Iron Rapier', rarity: 'Common', atkMult: 1.1 },
+      { name: 'Wind Fleuret', rarity: 'Rare', atkMult: 1.45 },
+      { name: 'Queen’s Knightsword', rarity: 'Rare', atkMult: 1.6 },
+      { name: 'Elucidator (ดาบดำ)', rarity: 'Epic', atkMult: 2.1 },
+      { name: 'Dark Repulser (ดาบเขียว)', rarity: 'Epic', atkMult: 2.2 },
+      { name: 'Lambent Light (เรเปียร์อาสึนะ)', rarity: 'Legendary', atkMult: 2.8 },
+      { name: 'Excalibur (ดาบศักดิ์สิทธิ์)', rarity: 'Mythic', atkMult: 3.6 }
+    ];
+
+    const PET_POOL = [
+      { id: 'p_pina', name: 'Pina (มังกรน้อยของซิลิก้า)', rarity: 'Rare', color: '#38bdf8', atkBonus: 15, regen: 4 },
+      { id: 'p_yui', name: 'Yui (Navigation Pixie)', rarity: 'Legendary', color: '#f472b6', atkBonus: 35, regen: 12 },
+      { id: 'p_wolf', name: 'Fenrir Shadow Wolf', rarity: 'Epic', color: '#818cf8', atkBonus: 26, regen: 6 },
+      { id: 'p_fox', name: 'Aincrad Crystal Fox', rarity: 'Common', color: '#fbbf24', atkBonus: 10, regen: 3 }
+    ];
+
+    // ===== สถานะแผนที่ & ผู้เล่น =====
+    let zone = 'town'; // 'town' | 'dungeon'
+    let currentFloor = 1;
+    let floorKills = 0;
+    let bossSpawned = false;
+
+    const player = { x: 600, y: 450, vx: 0, vy: 0, speed: 240, facing: 0, slashTimer: 0, skillType: 0 };
+    const petPos = { x: 560, y: 450 };
+
+    // สิ่งก่อสร้างในเมืองเริ่มต้น (Safe Zone 1200x900)
+    const TOWN_OBJECTS = [
+      { id: 'fountain', x: 600, y: 420, r: 58, label: '⛲ น้ำพุฟื้นฟู (Safe Zone)', type: 'fountain' },
+      { id: 'warp', x: 600, y: 170, r: 44, label: '🌀 เสาวาร์ปดันเจี้ยน (1-100)', type: 'warp' },
+      { id: 'quest_npc', x: 330, y: 340, r: 34, label: '📜 กระดานรับเควส (NPC Argo)', type: 'quest' },
+      { id: 'pet_npc', x: 870, y: 340, r: 34, label: '🐉 วิหารสุ่มสัตว์เลี้ยง (Silica)', type: 'pet' },
+      { id: 'smith_npc', x: 360, y: 580, r: 34, label: '⚒️ ช่างตีเหล็ก Lisbeth (กระเป๋า)', type: 'bag' }
+    ];
+
+    let enemies = [];
+    let drops = [];
+    let particles = [];
+    let floatingTexts = [];
+    let nearbyInteract = null;
+
+    const cooldowns = { 1: 0, 2: 0, 3: 0 };
+
+    function getTotalAtk() {
+      const wAtk = state.equippedWeapon ? state.equippedWeapon.atk : 0;
+      const pAtk = state.equippedPet ? state.equippedPet.atkBonus : 0;
+      return state.baseAtk + wAtk + pAtk;
     }
 
-    function showHitText(x, y, text) {
-      const fx = document.createElement('div');
-      fx.className = 'hit-fx hud-font';
-      fx.style.left = x + 'px';
-      fx.style.top = y + 'px';
-      fx.innerText = text;
-      arena.appendChild(fx);
-      setTimeout(() => fx.remove(), 500);
+    function addFloatText(x, y, text, color = '#fff') {
+      floatingTexts.push({ x, y, text, color, life: 0.9 });
     }
 
-    function spawnTarget() {
-      const rect = arena.getBoundingClientRect();
-      const pad = 42;
-      const x = pad + Math.random() * (rect.width - pad * 2);
-      const y = pad + Math.random() * (rect.height - pad * 2);
-      const isGold = Math.random() < 0.22;
-
-      const el = document.createElement('div');
-      el.className = 'target' + (isGold ? ' gold' : '');
-      el.style.left = x + 'px';
-      el.style.top = y + 'px';
-
-      const removeTimeout = setTimeout(() => el.remove(), isGold ? 1100 : 1700);
-
-      el.onpointerdown = (e) => {
-        e.stopPropagation();
-        clearTimeout(removeTimeout);
-        const pts = isGold ? 30 : 10;
-        score += pts;
-        document.getElementById('score').innerText = score;
-        playShootBeep(isGold);
-        showHitText(x, y, '+' + pts);
-        el.remove();
-      };
-
-      arena.appendChild(el);
-    }
-
-    function startGame() {
-      score = 0;
-      timeLeft = 30;
-      document.getElementById('score').innerText = '0';
-      document.getElementById('timeLeft').innerText = '30';
-      overlay.style.display = 'none';
-      arena.querySelectorAll('.target').forEach(t => t.remove());
-
-      spawnTarget();
-      spawnId = setInterval(spawnTarget, 620);
-      timerId = setInterval(() => {
-        timeLeft--;
-        document.getElementById('timeLeft').innerText = timeLeft;
-        if (timeLeft <= 0) endGame();
-      }, 1000);
-    }
-
-    function endGame() {
-      clearInterval(timerId);
-      clearInterval(spawnId);
-      arena.querySelectorAll('.target').forEach(t => t.remove());
-      if (score > best) {
-        best = score;
-        localStorage.setItem('shinon_aim_best', best);
-        document.getElementById('bestScore').innerText = best;
+    function spawnParticles(x, y, color, count = 12) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 40 + Math.random() * 140;
+        particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, color, life: 0.55 });
       }
-      document.getElementById('overlayDesc').innerText = `จบภารกิจ! คะแนนของคุณคือ ${score} (สถิติสูงสุด: ${best})`;
-      overlay.style.display = 'flex';
+    }
+
+    // ===== ระบบเปลี่ยนโซน & ดันเจี้ยน 1-100 =====
+    function warpToZone(targetZone, floorNum = 1) {
+      closeModals();
+      zone = targetZone;
+      currentFloor = floorNum;
+      enemies = [];
+      drops = [];
+      floorKills = 0;
+      bossSpawned = false;
+
+      if (zone === 'town') {
+        player.x = 600; player.y = 490;
+        document.getElementById('zoneTitle').innerText = 'FLOOR 1 // TOWN OF BEGINNINGS';
+        document.getElementById('zoneSub').innerText = 'เขตปลอดภัย (Safe Zone) — ฟื้นฟู HP อัตโนมัติ';
+        addFloatText(player.x, player.y - 30, 'SAFE ZONE', '#4ade80');
+      } else {
+        player.x = 600; player.y = 740;
+        document.getElementById('zoneTitle').innerText = `FLOOR ${currentFloor} // LABYRINTH DUNGEON`;
+        document.getElementById('zoneSub').innerText = `กำจัดมอนสเตอร์ครบ 5 ตัว เพื่อเรียก Floor Boss ชั้น ${currentFloor}!`;
+        spawnDungeonWave();
+      }
+    }
+
+    function spawnDungeonWave() {
+      const mobNames = ['Frenzy Boar', 'Kobold Sentinel', 'Dire Wolf', 'Ruin Knight', 'Crystal Golem', 'Shadow Reaper'];
+      for (let i = 0; i < 5; i++) {
+        const isBoss = false;
+        const hpMax = Math.round((70 + currentFloor * 42) * (1 + currentFloor * 0.05));
+        enemies.push({
+          x: 240 + Math.random() * 720,
+          y: 180 + Math.random() * 380,
+          r: 22,
+          name: mobNames[(currentFloor + i) % mobNames.length] + ` Lv.${currentFloor}`,
+          hp: hpMax, maxHp: hpMax,
+          atk: Math.round(8 + currentFloor * 4.5),
+          exp: 22 + currentFloor * 14,
+          col: 25 + currentFloor * 15,
+          isBoss, hitFlash: 0, atkTimer: 0
+        });
+      }
+    }
+
+    function spawnFloorBoss() {
+      bossSpawned = true;
+      const bossHp = Math.round((420 + currentFloor * 190) * (1 + currentFloor * 0.08));
+      enemies.push({
+        x: 600, y: 240, r: 40,
+        name: `👑 FLOOR ${currentFloor} GUARDIAN BOSS`,
+        hp: bossHp, maxHp: bossHp,
+        atk: Math.round(18 + currentFloor * 8),
+        exp: 120 + currentFloor * 55,
+        col: 150 + currentFloor * 60,
+        isBoss: true, hitFlash: 0, atkTimer: 0
+      });
+      document.getElementById('zoneSub').innerText = `⚠️ BOSS ปรากฏตัวแล้ว! โค่นบอสเพื่อปลดล็อกชั้น ${Math.min(100, currentFloor + 1)}`;
+      addFloatText(player.x, player.y - 40, '⚠️ FLOOR BOSS APPEARED!', '#fbbf24');
+    }
+
+    // ===== การโจมตี & สกิลดาบ SAO =====
+    function basicAttack() {
+      if (player.slashTimer > 0) return;
+      player.slashTimer = 0.22;
+      player.skillType = 0;
+      performHitbox(95, getTotalAtk(), '#38bdf8');
+    }
+
+    function useSkill(num) {
+      if (cooldowns[num] > 0) return;
+      if (num === 1) {
+        cooldowns[1] = 4;
+        player.slashTimer = 0.32;
+        player.skillType = 1;
+        addFloatText(player.x, player.y - 35, 'VORPAL STRIKE!', '#0ea5e9');
+        performHitbox(135, Math.round(getTotalAtk() * 2.1), '#0ea5e9');
+      } else if (num === 2) {
+        cooldowns[2] = 8;
+        player.slashTimer = 0.45;
+        player.skillType = 2;
+        addFloatText(player.x, player.y - 35, 'STARBURST STREAM!!', '#a855f7');
+        performHitbox(165, Math.round(getTotalAtk() * 3.4), '#c084fc');
+      } else if (num === 3) {
+        cooldowns[3] = 6;
+        const healAmt = Math.round(state.maxHp * 0.45);
+        state.hp = Math.min(state.maxHp, state.hp + healAmt);
+        spawnParticles(player.x, player.y, '#4ade80', 18);
+        addFloatText(player.x, player.y - 30, `+${healAmt} HP`, '#4ade80');
+      }
+    }
+
+    function performHitbox(range, damage, color) {
+      if (zone === 'town') return;
+      let hitAny = false;
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        const dist = Math.hypot(e.x - player.x, e.y - player.y);
+        if (dist <= range + e.r) {
+          hitAny = true;
+          const crit = Math.random() < 0.22;
+          const dmg = Math.round(damage * (crit ? 1.5 : 1) * (0.9 + Math.random() * 0.2));
+          e.hp -= dmg;
+          e.hitFlash = 0.14;
+          spawnParticles(e.x, e.y, color, 10);
+          addFloatText(e.x, e.y - e.r, crit ? `CRIT ${dmg}!` : `-${dmg}`, crit ? '#fbbf24' : '#ffffff');
+
+          if (e.hp <= 0) {
+            handleEnemyDefeat(e, i);
+          }
+        }
+      }
+      if (hitAny) saveGame();
+    }
+
+    function handleEnemyDefeat(e, idx) {
+      spawnParticles(e.x, e.y, '#38bdf8', 24);
+      state.exp += e.exp;
+      state.col += e.col;
+      addFloatText(e.x, e.y - 20, `+${e.exp} EXP  +${e.col} Col`, '#38bdf8');
+
+      // อัปเดตเควส
+      state.quests.forEach(q => {
+        if (!q.claimed && q.type === 'kill') q.progress = Math.min(q.target, q.progress + 1);
+        if (!q.claimed && q.type === 'boss' && e.isBoss) q.progress = Math.min(q.target, q.progress + 1);
+      });
+
+      // โอกาสดรอปอาวุธ
+      if (e.isBoss || Math.random() < 0.35) {
+        const tierIdx = Math.min(WEAPON_POOL.length - 1, Math.floor(Math.random() * (e.isBoss ? WEAPON_POOL.length : 4)));
+        const tpl = WEAPON_POOL[tierIdx];
+        const newWeapon = {
+          id: 'w_' + Date.now() + '_' + Math.random(),
+          name: `${tpl.name} +${currentFloor}`,
+          rarity: tpl.rarity,
+          atk: Math.round((12 + currentFloor * 7) * tpl.atkMult)
+        };
+        drops.push({ x: e.x, y: e.y, weapon: newWeapon });
+      }
+
+      enemies.splice(idx, 1);
+
+      // เช็กอัปเลเวล
+      while (state.exp >= state.maxExp) {
+        state.exp -= state.maxExp;
+        state.lv++;
+        state.maxExp = Math.round(state.maxExp * 1.28);
+        state.maxHp += 35;
+        state.hp = state.maxHp;
+        state.baseAtk += 6;
+        spawnParticles(player.x, player.y, '#fbbf24', 30);
+        addFloatText(player.x, player.y - 45, `LEVEL UP! LV.${state.lv}`, '#fbbf24');
+      }
+
+      if (e.isBoss) {
+        const nextF = Math.min(100, currentFloor + 1);
+        if (nextF > state.maxFloor) {
+          state.maxFloor = nextF;
+          state.quests.forEach(q => { if (!q.claimed && q.type === 'floor') q.progress = Math.min(q.target, state.maxFloor); });
+        }
+        document.getElementById('zoneSub').innerText = `🎉 เคลียร์ชั้น ${currentFloor} สำเร็จ! ปลดล็อกชั้น ${state.maxFloor} แล้ว`;
+      } else {
+        floorKills++;
+        if (floorKills >= 5 && !bossSpawned && enemies.length === 0) {
+          spawnFloorBoss();
+        } else if (enemies.length === 0 && !bossSpawned) {
+          spawnDungeonWave();
+        }
+      }
+      saveGame();
+    }
+
+    // ===== ระบบควบคุมคีย์บอร์ด + จอยสติ๊ก =====
+    const keys = {};
+    window.addEventListener('keydown', e => {
+      keys[e.key.toLowerCase()] = true;
+      if (e.code === 'Space') { e.preventDefault(); basicAttack(); }
+      if (e.key === '1') useSkill(1);
+      if (e.key === '2') useSkill(2);
+      if (e.key === '3') useSkill(3);
+      if (e.key.toLowerCase() === 'e') triggerInteract();
+    });
+    window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+    // Virtual Joystick
+    const joyZone = document.getElementById('joyZone');
+    const joyKnob = document.getElementById('joyKnob');
+    let joyActive = false, joyVec = { x: 0, y: 0 };
+
+    joyZone.addEventListener('pointerdown', e => { joyActive = true; updateJoy(e); });
+    window.addEventListener('pointermove', e => { if (joyActive) updateJoy(e); });
+    window.addEventListener('pointerup', () => {
+      joyActive = false; joyVec = { x: 0, y: 0 };
+      joyKnob.style.transform = 'translate(0px, 0px)';
+    });
+
+    function updateJoy(e) {
+      const rect = joyZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let dx = e.clientX - cx, dy = e.clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      const maxR = 36;
+      if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      joyVec = { x: dx / maxR, y: dy / maxR };
+    }
+
+    function triggerInteract() {
+      if (!nearbyInteract) return;
+      if (nearbyInteract.type === 'warp') openModal('warpModal');
+      else if (nearbyInteract.type === 'quest') openModal('questModal');
+      else if (nearbyInteract.type === 'pet') openModal('petModal');
+      else if (nearbyInteract.type === 'bag') openModal('bagModal');
+      else if (nearbyInteract.type === 'fountain') {
+        state.hp = state.maxHp;
+        spawnParticles(player.x, player.y, '#38bdf8', 20);
+        addFloatText(player.x, player.y - 30, 'HP FULL RESTORED!', '#38bdf8');
+      }
+    }
+
+    // ===== ลูปอัปเดตเกม (60 FPS) =====
+    let lastTime = performance.now();
+    let regenTimer = 0;
+
+    function update(dt) {
+      // ลดคูลดาวน์
+      [1, 2, 3].forEach(k => {
+        if (cooldowns[k] > 0) {
+          cooldowns[k] = Math.max(0, cooldowns[k] - dt);
+          const el = document.getElementById('cd' + k);
+          el.style.display = cooldowns[k] > 0 ? 'flex' : 'none';
+          el.innerText = cooldowns[k].toFixed(1);
+        }
+      });
+
+      if (player.slashTimer > 0) player.slashTimer = Math.max(0, player.slashTimer - dt);
+
+      // การเคลื่อนที่ผู้เล่น
+      let mx = joyVec.x, my = joyVec.y;
+      if (keys['w'] || keys['arrowup']) my -= 1;
+      if (keys['s'] || keys['arrowdown']) my += 1;
+      if (keys['a'] || keys['arrowleft']) mx -= 1;
+      if (keys['d'] || keys['arrowright']) mx += 1;
+
+      const len = Math.hypot(mx, my);
+      if (len > 0) {
+        mx /= Math.max(1, len); my /= Math.max(1, len);
+        player.x += mx * player.speed * dt;
+        player.y += my * player.speed * dt;
+        player.facing = Math.atan2(my, mx);
+      }
+      player.x = Math.max(50, Math.min(1150, player.x));
+      player.y = Math.max(50, Math.min(850, player.y));
+
+      // สัตว์เลี้ยงเดินตาม
+      const pDist = Math.hypot(player.x - petPos.x, player.y - petPos.y);
+      if (pDist > 42) {
+        petPos.x += ((player.x - petPos.x) / pDist) * 210 * dt;
+        petPos.y += ((player.y - petPos.y) / pDist) * 210 * dt;
+      }
+
+      // ฟื้นฟู HP ในเขตพักผ่อน + สัตว์เลี้ยงช่วยฟื้นเลือด
+      regenTimer += dt;
+      if (regenTimer >= 1) {
+        regenTimer = 0;
+        if (zone === 'town' && state.hp < state.maxHp) {
+          state.hp = Math.min(state.maxHp, state.hp + Math.round(state.maxHp * 0.15));
+        } else if (state.equippedPet && state.hp < state.maxHp) {
+          state.hp = Math.min(state.maxHp, state.hp + state.equippedPet.regen);
+        }
+      }
+
+      // เช็กจุดโต้ตอบในเมือง
+      nearbyInteract = null;
+      if (zone === 'town') {
+        for (const obj of TOWN_OBJECTS) {
+          if (Math.hypot(player.x - obj.x, player.y - obj.y) <= obj.r + 36) {
+            nearbyInteract = obj;
+            break;
+          }
+        }
+      }
+      const promptBtn = document.getElementById('interactBtn');
+      if (nearbyInteract) {
+        promptBtn.style.display = 'block';
+        promptBtn.innerText = `กดเพื่อใช้งาน: ${nearbyInteract.label} [E]`;
+      } else {
+        promptBtn.style.display = 'none';
+      }
+
+      // เก็บอาวุธดรอปอัตโนมัติเมื่อเดินผ่าน
+      for (let i = drops.length - 1; i >= 0; i--) {
+        const d = drops[i];
+        if (Math.hypot(player.x - d.x, player.y - d.y) < 42) {
+          state.inventory.push(d.weapon);
+          addFloatText(player.x, player.y - 30, `ได้รับ: ${d.weapon.name}!`, '#fbbf24');
+          spawnParticles(d.x, d.y, '#fbbf24', 15);
+          drops.splice(i, 1);
+          saveGame();
+        }
+      }
+
+      // AI มอนสเตอร์ในดันเจี้ยน
+      if (zone === 'dungeon') {
+        for (const e of enemies) {
+          if (e.hitFlash > 0) e.hitFlash -= dt;
+          const dist = Math.hypot(player.x - e.x, player.y - e.y);
+          if (dist > e.r + 24 && dist < 480) {
+            const spd = e.isBoss ? 115 : 95;
+            e.x += ((player.x - e.x) / dist) * spd * dt;
+            e.y += ((player.y - e.y) / dist) * spd * dt;
+          } else if (dist <= e.r + 28) {
+            e.atkTimer += dt;
+            if (e.atkTimer >= 1.1) {
+              e.atkTimer = 0;
+              state.hp = Math.max(0, state.hp - e.atk);
+              addFloatText(player.x, player.y - 24, `-${e.atk}`, '#ef4444');
+              if (state.hp <= 0) {
+                state.hp = state.maxHp;
+                warpToZone('town', 1);
+                addFloatText(player.x, player.y - 40, 'HP หมด! วาร์ปกลับเมืองเริ่มต้นอัตโนมัติ', '#ef4444');
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      // อัปเดตอนุภาค & ตัวเลขลอย
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const f = floatingTexts[i];
+        f.y -= 36 * dt; f.life -= dt;
+        if (f.life <= 0) floatingTexts.splice(i, 1);
+      }
+
+      updateHUD();
+    }
+
+    function updateHUD() {
+      document.getElementById('hudLv').innerText = `LV.${state.lv}`;
+      const hpPct = Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100));
+      const hpBar = document.getElementById('hudHpBar');
+      hpBar.style.width = hpPct + '%';
+      hpBar.className = 'bar-hp' + (hpPct <= 25 ? ' low' : hpPct <= 55 ? ' mid' : '');
+      document.getElementById('hudHpTxt').innerText = `HP ${state.hp}/${state.maxHp}`;
+      document.getElementById('hudExpBar').style.width = Math.min(100, (state.exp / state.maxExp) * 100) + '%';
+      document.getElementById('hudCol').innerText = `${state.col.toLocaleString()} Col`;
+    }
+
+    // ===== วาดกราฟิก Top-Down รายละเอียดสูง =====
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // กล้องติดตามผู้เล่น
+      const camX = canvas.width / 2 - player.x;
+      const camY = canvas.height / 2 - player.y;
+
+      ctx.save();
+      ctx.translate(camX, camY);
+
+      // พื้นแผนที่ 1200x900
+      if (zone === 'town') {
+        // พื้นหินอ่อนเมืองเริ่มต้น Aincrad
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(0, 0, 1200, 900);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        for (let x = 0; x <= 1200; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 900); ctx.stroke(); }
+        for (let y = 0; y <= 900; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1200, y); ctx.stroke(); }
+
+        // สวนหญ้ารอบลานน้ำพุ
+        ctx.fillStyle = '#bbf7d0';
+        ctx.fillRect(80, 80, 220, 160);
+        ctx.fillRect(900, 80, 220, 160);
+        ctx.fillRect(80, 680, 220, 150);
+        ctx.fillRect(900, 680, 220, 150);
+      } else {
+        // พื้นดันเจี้ยนเขาวงกต
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(0, 0, 1200, 900);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1;
+        for (let x = 0; x <= 1200; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 900); ctx.stroke(); }
+        for (let y = 0; y <= 900; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1200, y); ctx.stroke(); }
+      }
+
+      // กำแพงขอบฉาก
+      ctx.strokeStyle = '#0ea5e9';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(0, 0, 1200, 900);
+
+      // วาดสิ่งก่อสร้าง / NPC ในเมืองเริ่มต้น
+      if (zone === 'town') {
+        for (const obj of TOWN_OBJECTS) {
+          ctx.save();
+          if (obj.type === 'fountain') {
+            ctx.fillStyle = '#bae6fd';
+            ctx.beginPath(); ctx.arc(obj.x, obj.y, obj.r, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 4; ctx.stroke();
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath(); ctx.arc(obj.x, obj.y, 26, 0, Math.PI * 2); ctx.fill();
+          } else if (obj.type === 'warp') {
+            ctx.fillStyle = 'rgba(14,165,233,0.22)';
+            ctx.beginPath(); ctx.arc(obj.x, obj.y, obj.r + 8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0ea5e9';
+            ctx.beginPath(); ctx.arc(obj.x, obj.y, obj.r - 10, 0, Math.PI * 2); ctx.fill();
+          } else {
+            // NPC
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath(); ctx.arc(obj.x, obj.y, 18, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.stroke();
+          }
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 12px Prompt';
+          ctx.textAlign = 'center';
+          ctx.fillText(obj.label, obj.x, obj.y - obj.r - 10);
+          ctx.restore();
+        }
+      }
+
+      // วาดไอเทมอาวุธที่ดรอปบนพื้น
+      for (const d of drops) {
+        ctx.save();
+        ctx.fillStyle = '#fbbf24';
+        ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y - 12); ctx.lineTo(d.x + 10, d.y);
+        ctx.lineTo(d.x, d.y + 12); ctx.lineTo(d.x - 10, d.y);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Prompt'; ctx.textAlign = 'center';
+        ctx.fillText(d.weapon.name, d.x, d.y - 18);
+        ctx.restore();
+      }
+
+      // วาดมอนสเตอร์ & บอส
+      for (const e of enemies) {
+        ctx.save();
+        ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : (e.isBoss ? '#991b1b' : '#475569');
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = e.isBoss ? '#fbbf24' : '#ef4444';
+        ctx.lineWidth = e.isBoss ? 4 : 2.5;
+        ctx.stroke();
+
+        // หลอดเลือดมอนสเตอร์
+        const bw = e.r * 2.2;
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(e.x - bw / 2, e.y - e.r - 14, bw, 6);
+        ctx.fillStyle = e.isBoss ? '#f59e0b' : '#ef4444';
+        ctx.fillRect(e.x - bw / 2, e.y - e.r - 14, bw * Math.max(0, e.hp / e.maxHp), 6);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 11px Prompt';
+        ctx.textAlign = 'center';
+        ctx.fillText(e.name, e.x, e.y - e.r - 20);
+        ctx.restore();
+      }
+
+      // วาดสัตว์เลี้ยงคู่หู (ถ้าสวมใส่อยู่)
+      if (state.equippedPet) {
+        ctx.save();
+        const bob = Math.sin(performance.now() / 180) * 4;
+        ctx.fillStyle = state.equippedPet.color;
+        ctx.shadowColor = state.equippedPet.color; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(petPos.x, petPos.y + bob, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = zone === 'town' ? '#0f172a' : '#e0f2fe';
+        ctx.font = 'bold 10px Prompt'; ctx.textAlign = 'center';
+        ctx.fillText(state.equippedPet.name.split(' ')[0], petPos.x, petPos.y - 16 + bob);
+        ctx.restore();
+      }
+
+      // วาดตัวละครผู้เล่น (Kirito / SAO Black Swordsman)
+      ctx.save();
+      ctx.translate(player.x, player.y);
+
+      // เอฟเฟกต์ฟันดาบ Sword Skill
+      if (player.slashTimer > 0) {
+        ctx.save();
+        ctx.rotate(player.facing);
+        const radius = player.skillType === 2 ? 150 : player.skillType === 1 ? 120 : 85;
+        ctx.strokeStyle = player.skillType === 2 ? '#c084fc' : '#38bdf8';
+        ctx.lineWidth = player.skillType > 0 ? 10 : 6;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, -1.1, 1.1);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // ผ้าคลุม & ตัวละคร
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = 3; ctx.stroke();
+
+      // ดาบคู่/ดาบประจำตัวในมือ
+      ctx.rotate(player.facing + (player.slashTimer > 0 ? 0.9 : -0.4));
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(14, -3, 28, 6);
+      ctx.restore();
+
+      // วาดอนุภาค & ตัวเลขดาเมจ
+      for (const p of particles) {
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(0, p.life * 1.8);
+        ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      for (const f of floatingTexts) {
+        ctx.fillStyle = f.color;
+        ctx.font = 'bold 14px Prompt';
+        ctx.textAlign = 'center';
+        ctx.fillText(f.text, f.x, f.y);
+      }
+
+      ctx.restore();
+    }
+
+    function gameLoop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt);
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+    requestAnimationFrame(gameLoop);
+
+    // ===== หน้าต่าง Modal ต่างๆ =====
+    function closeModals() { document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('show')); }
+
+    function openModal(id) {
+      closeModals();
+      if (id === 'warpModal') renderWarpModal();
+      if (id === 'bagModal') renderBagModal();
+      if (id === 'petModal') renderPetModal();
+      if (id === 'questModal') renderQuestModal();
+      document.getElementById(id).classList.add('show');
+    }
+
+    function renderWarpModal() {
+      document.getElementById('maxFloorTxt').innerText = `ชั้น ${state.maxFloor}`;
+      const grid = document.getElementById('floorGrid');
+      let html = '';
+      for (let f = 1; f <= 100; f++) {
+        const unlocked = f <= state.maxFloor;
+        const isBossFloor = f % 5 === 0 || f === 100;
+        html += `<button class="floor-btn ${unlocked ? 'unlocked' : ''} ${isBossFloor ? 'boss' : ''}" ${unlocked ? '' : 'disabled'} onclick="warpToZone('dungeon', ${f})">ชั้น ${f}</button>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function renderBagModal() {
+      document.getElementById('playerStatsBox').innerHTML = `
+        <strong>สถานะตัวละคร:</strong> LV.${state.lv} | พลังโจมตีรวม: <strong>${getTotalAtk()}</strong> | HP สูงสุด: ${state.maxHp}<br>
+        <strong>อาวุธที่สวมใส่:</strong> <span class="rar-${state.equippedWeapon.rarity}">${state.equippedWeapon.name} (+${state.equippedWeapon.atk} ATK)</span>
+      `;
+      const list = document.getElementById('inventoryList');
+      list.innerHTML = state.inventory.map((w, idx) => {
+        const isEq = state.equippedWeapon && state.equippedWeapon.id === w.id;
+        return `
+          <div class="item-card">
+            <div>
+              <div class="rar-${w.rarity}" style="font-weight:700;font-size:13.5px;">[${w.rarity}] ${w.name}</div>
+              <div style="font-size:12px;color:#64748b;">พลังโจมตี +${w.atk}</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              ${isEq ? '<span class="lv-badge">สวมใส่อยู่</span>' : `<button class="sao-btn primary" onclick="equipWeapon(${idx})">สวมใส่</button><button class="sao-btn" onclick="sellWeapon(${idx})">ขาย +${w.atk * 5} Col</button>`}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function equipWeapon(idx) {
+      state.equippedWeapon = state.inventory[idx];
+      saveGame(); renderBagModal();
+    }
+
+    function sellWeapon(idx) {
+      const w = state.inventory[idx];
+      state.col += w.atk * 5;
+      state.inventory.splice(idx, 1);
+      saveGame(); renderBagModal();
+    }
+
+    function renderPetModal() {
+      const list = document.getElementById('petList');
+      if (state.pets.length === 0) {
+        list.innerHTML = '<div style="text-align:center;color:#64748b;font-size:13px;padding:12px;">ยังไม่มีสัตว์เลี้ยง ลองกดสุ่มไข่ด้านบนได้เลย!</div>';
+        return;
+      }
+      list.innerHTML = state.pets.map((p, idx) => {
+        const isEq = state.equippedPet && state.equippedPet.uid === p.uid;
+        return `
+          <div class="item-card">
+            <div>
+              <div class="rar-${p.rarity}" style="font-weight:700;font-size:13.5px;">[${p.rarity}] ${p.name}</div>
+              <div style="font-size:12px;color:#64748b;">ATK +${p.atkBonus} • ฟื้นฟู +${p.regen} HP/วิ</div>
+            </div>
+            ${isEq ? '<span class="lv-badge">ติดตามอยู่</span>' : `<button class="sao-btn primary" onclick="equipPet(${idx})">เรียกติดตาม</button>`}
+          </div>`;
+      }).join('');
+    }
+
+    function rollPetGacha() {
+      const box = document.getElementById('gachaResultBox');
+      if (state.col < 300) {
+        box.innerText = '❌ เงิน Col ไม่พอ (ต้องใช้ 300 Col)';
+        return;
+      }
+      state.col -= 300;
+      const tpl = PET_POOL[Math.floor(Math.random() * PET_POOL.length)];
+      const newPet = Object.assign({ uid: 'pet_' + Date.now() }, tpl);
+      state.pets.push(newPet);
+      if (!state.equippedPet) state.equippedPet = newPet;
+      box.innerText = `🎉 ยินดีด้วย! คุณสุ่มได้ [${newPet.rarity}] ${newPet.name}`;
+      saveGame(); renderPetModal();
+    }
+
+    function equipPet(idx) {
+      state.equippedPet = state.pets[idx];
+      saveGame(); renderPetModal();
+    }
+
+    function renderQuestModal() {
+      const list = document.getElementById('questList');
+      list.innerHTML = state.quests.map((q, idx) => {
+        const done = q.progress >= q.target;
+        return `
+          <div class="item-card">
+            <div>
+              <div style="font-weight:700;font-size:13.5px;">${q.title}</div>
+              <div style="font-size:12px;color:#64748b;">ความคืบหน้า: ${q.progress}/${q.target} • รางวัล: ${q.rewardCol} Col, ${q.rewardExp} EXP</div>
+            </div>
+            ${q.claimed ? '<span class="lv-badge">รับรางวัลแล้ว</span>' : done ? `<button class="sao-btn primary" onclick="claimQuest(${idx})">รับรางวัล</button>` : '<span style="font-size:12px;color:#94a3b8;">กำลังทำ</span>'}
+          </div>`;
+      }).join('');
+    }
+
+    function claimQuest(idx) {
+      const q = state.quests[idx];
+      if (q.claimed || q.progress < q.target) return;
+      q.claimed = true;
+      state.col += q.rewardCol;
+      state.exp += q.rewardExp;
+      saveGame(); renderQuestModal();
     }
   </script>
 </body>
