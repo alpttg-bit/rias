@@ -66,7 +66,7 @@
     }
     .hud-avatar-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center 20%; background: #fff; }
 
-    .hud-stats { display: flex; flex-direction: column; gap: 4px; min-width: 165px; }
+    .hud-stats { display: flex; flex-direction: column; gap: 4px; min-width: 175px; }
     .hud-name-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .hud-name { font-size: 13px; font-weight: 700; color: var(--text-main); }
     .hud-lv { font-size: 10.5px; font-weight: 700; color: var(--sao-blue-deep); background: var(--sao-blue-light); padding: 1px 7px; border-radius: 4px; }
@@ -74,14 +74,18 @@
     .hp-bar-outer {
       width: 100%; height: 10px; background: #e2e8f0; border: 1px solid #94a3b8;
       padding: 1.5px; clip-path: polygon(0 0, 100% 0, 96% 100%, 0% 100%);
+      position: relative;
     }
     .hp-bar-fill {
       width: 100%; height: 100%; background: linear-gradient(90deg, #0ea5e9, #38bdf8);
       clip-path: polygon(0 0, 100% 0, 96% 100%, 0% 100%);
-      animation: hpPulse 3s infinite ease-in-out;
+      transition: width 0.4s ease, background 0.3s ease;
     }
-    @keyframes hpPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.85; } }
-    .hud-sub { font-size: 10px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
+    .hp-bar-fill.warn { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .hp-bar-fill.danger { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+    .hud-sub { font-size: 10px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .hud-token-text { font-size: 9.5px; color: #475569; font-weight: 600; }
 
     .sao-orb-dock {
       position: fixed; top: 105px; left: 24px; width: 220px;
@@ -474,7 +478,7 @@
     </div>
   </div>
 
-  <!-- SAO Top-Left Player Status HUD -->
+  <!-- SAO Top-Left Player Status HUD (หลอด HP = โทเคนคงเหลือรายวัน) -->
   <div class="sao-hud-bar">
     <div class="hud-avatar-ring"><img src="https://i.ibb.co/4nMBRtqh/Sinon-GGO.webp" alt="Shinon"></div>
     <div class="hud-stats">
@@ -482,9 +486,11 @@
         <span class="hud-name hud-font">SHINON // AGENT</span>
         <span class="hud-lv hud-font">LV.99</span>
       </div>
-      <div class="hp-bar-outer"><div class="hp-bar-fill"></div></div>
+      <div class="hp-bar-outer" title="หลอดโควตาโทเคนคงเหลือวันนี้">
+        <div class="hp-bar-fill" id="tokenHpBar" style="width:100%;"></div>
+      </div>
       <div class="hud-sub hud-font">
-        <span>LINK START</span>
+        <span class="hud-token-text" id="tokenText">HP 100% (100k)</span>
         <button id="voiceToggleBtn" onclick="toggleVoiceReply()" style="background:none;border:none;color:#0284c7;font-weight:700;cursor:pointer;padding:0;font-size:10px;">
           🔊 VOICE: ON
         </button>
@@ -511,6 +517,9 @@
     </button>
     <button class="orb-btn" data-tab="overview" onclick="switchTab('overview')">
       <div class="orb-circle"><i data-lucide="shield" style="width:20px;"></i></div><div class="orb-label">สถานะ & รายงาน</div>
+    </button>
+    <button class="orb-btn" onclick="window.location.href='./game.html'">
+      <div class="orb-circle"><i data-lucide="gamepad-2" style="width:20px;"></i></div><div class="orb-label">มินิเกมแก้เบื่อ</div>
     </button>
   </aside>
 
@@ -652,12 +661,15 @@
     <section id="view-overview" class="view">
       <div class="stats-grid">
         <div class="stat-card"><div class="stat-icon"><i data-lucide="cpu"></i></div><div><div class="stat-label">AI Core</div><div class="stat-value">SHINON Active</div></div></div>
-        <div class="stat-card"><div class="stat-icon"><i data-lucide="mic"></i></div><div><div class="stat-label">Voice Engine</div><div class="stat-value">ElevenLabs + TH</div></div></div>
+        <div class="stat-card"><div class="stat-icon"><i data-lucide="gauge"></i></div><div><div class="stat-label">Token HP (Today)</div><div class="stat-value" id="overviewTokenStat">100,000 / 100,000</div></div></div>
         <div class="stat-card"><div class="stat-icon"><i data-lucide="hard-drive"></i></div><div><div class="stat-label">Item Storage</div><div class="stat-value">Rias_Vault</div></div></div>
         <div class="stat-card"><div class="stat-icon"><i data-lucide="bell"></i></div><div><div class="stat-label">Discord Alert</div><div class="stat-value">Connected 24/7</div></div></div>
       </div>
       <div class="sao-window">
-        <div class="sao-window-header"><div class="sao-window-title"><span class="sao-diamond"></span> <span>SYSTEM AUDIT & REPORTS // ศูนย์สั่งการรายงาน</span></div></div>
+        <div class="sao-window-header">
+          <div class="sao-window-title"><span class="sao-diamond"></span> <span>SYSTEM AUDIT & REPORTS // ศูนย์สั่งการรายงาน</span></div>
+          <button class="btn-outline" onclick="resetTokenTracker()"><i data-lucide="rotate-ccw" style="width:14px;"></i> รีเซ็ตหลอด HP โทเคน</button>
+        </div>
         <div class="sao-window-body">
           <div class="btn-row">
             <button class="btn-sao-ok" id="auditBtn" onclick="triggerWeeklyAudit()">
@@ -683,7 +695,7 @@
     <button class="m-orb-item" data-tab="calendar" onclick="switchTab('calendar')"><div class="m-orb-circle"><i data-lucide="calendar-days" style="width:17px;"></i></div><span>ปฏิทิน</span></button>
     <button class="m-orb-item" data-tab="tasks" onclick="switchTab('tasks')"><div class="m-orb-circle"><i data-lucide="check-square" style="width:17px;"></i></div><span>ภารกิจ</span></button>
     <button class="m-orb-item" data-tab="vault" onclick="switchTab('vault')"><div class="m-orb-circle"><i data-lucide="archive" style="width:17px;"></i></div><span>คลังไฟล์</span></button>
-    <button class="m-orb-item" data-tab="overview" onclick="switchTab('overview')"><div class="m-orb-circle"><i data-lucide="shield" style="width:17px;"></i></div><span>ระบบ</span></button>
+    <button class="m-orb-item" onclick="window.location.href='./game.html'"><div class="m-orb-circle"><i data-lucide="gamepad-2" style="width:17px;"></i></div><span>เกม</span></button>
   </nav>
 
   <script>
@@ -691,6 +703,69 @@
 
     const API_URL = 'https://script.google.com/macros/s/AKfycbwo7mKQQVJn_qS56R_bNjnduWLqhaIQga45R0oKbTmG6s2pOBMlrNFVUUCCRffhnkrB/exec';
 
+    // ===== ระบบหลอด HP โทเคนรายวัน (แก้ไขเพดานได้ตามต้องการ) =====
+    const DAILY_TOKEN_LIMIT = 100000; // เพดานโทเคนต่อวัน (100k)
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    }
+
+    function getTokenUsedToday() {
+      const savedDate = localStorage.getItem('shinon_token_date');
+      const today = getTodayKey();
+      if (savedDate !== today) {
+        localStorage.setItem('shinon_token_date', today);
+        localStorage.setItem('shinon_token_used', '0');
+        return 0;
+      }
+      return parseInt(localStorage.getItem('shinon_token_used') || '0', 10);
+    }
+
+    function addTokenUsage(textInput, textOutput) {
+      // ประมาณการโทเคน (ภาษาไทย/อังกฤษเฉลี่ย ~2.5 ตัวอักษร = 1 โทเคน + overhead ระบบ)
+      const inLen = (textInput || '').length;
+      const outLen = (textOutput || '').length;
+      const estimated = Math.max(250, Math.ceil((inLen + outLen) / 2.5) + 300);
+      const next = getTokenUsedToday() + estimated;
+      localStorage.setItem('shinon_token_used', String(next));
+      updateTokenHpUI();
+    }
+
+    function updateTokenHpUI() {
+      const used = getTokenUsedToday();
+      const remaining = Math.max(0, DAILY_TOKEN_LIMIT - used);
+      const pct = Math.max(0, Math.min(100, Math.round((remaining / DAILY_TOKEN_LIMIT) * 100)));
+
+      const bar = document.getElementById('tokenHpBar');
+      const txt = document.getElementById('tokenText');
+      const stat = document.getElementById('overviewTokenStat');
+
+      if (bar) {
+        bar.style.width = pct + '%';
+        bar.classList.remove('warn', 'danger');
+        if (pct <= 20) bar.classList.add('danger');
+        else if (pct <= 50) bar.classList.add('warn');
+      }
+      if (txt) {
+        const kRem = remaining >= 1000 ? (remaining / 1000).toFixed(1) + 'k' : remaining;
+        txt.innerText = `HP ${pct}% (${kRem})`;
+      }
+      if (stat) {
+        stat.innerText = `${remaining.toLocaleString()} / ${DAILY_TOKEN_LIMIT.toLocaleString()}`;
+      }
+    }
+
+    function resetTokenTracker() {
+      localStorage.setItem('shinon_token_date', getTodayKey());
+      localStorage.setItem('shinon_token_used', '0');
+      updateTokenHpUI();
+      showToast('รีเซ็ตหลอด HP โทเคนกลับเป็น 100% แล้วค่ะ!');
+    }
+
+    updateTokenHpUI();
+
+    // ===== JSONP / POST API Caller =====
     function callGAS(action, ...args) {
       return new Promise((resolve, reject) => {
         const hasFile = args.some(a => a && typeof a === 'object' && a.file && a.file.base64);
@@ -733,7 +808,7 @@
     let cachedEvents = [];
     let cachedTasks = [];
 
-    // ===== ระบบเสียงพูด Shinon (ElevenLabs Anime Voice + Fallback เบราว์เซอร์) =====
+    // ===== ระบบเสียงพูด Shinon (ElevenLabs + Fallback เบราว์เซอร์) =====
     let voiceReplyEnabled = true;
     let currentAudioObj = null;
 
@@ -756,8 +831,8 @@
       const cleanText = String(text).replace(/[*_#`~>]/g, '').replace(/https?:\/\/\S+/g, 'ลิงก์').replace(/\n+/g, ' ').trim();
       const utter = new SpeechSynthesisUtterance(cleanText);
       utter.lang = 'th-TH';
-      utter.rate = 1.05;
-      utter.pitch = 1.15;
+      utter.rate = 1.08;
+      utter.pitch = 1.22;
       const voices = window.speechSynthesis.getVoices();
       const thVoice = voices.find(v => v.lang.includes('th') && /female|kanya|premwadee|narisa/i.test(v.name)) || voices.find(v => v.lang.includes('th'));
       if (thVoice) utter.voice = thVoice;
@@ -858,9 +933,7 @@
       document.getElementById('cfDateTimeGroup').style.display = (intent === 'summary_doc') ? 'none' : 'block';
     }
 
-    function closeConfirmModal() {
-      document.getElementById('confirmModal').classList.remove('show');
-    }
+    function closeConfirmModal() { document.getElementById('confirmModal').classList.remove('show'); }
 
     function executeConfirmedAction() {
       const payload = {
@@ -1019,6 +1092,7 @@
           btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
           const replyText = res.reply || 'ขออภัยค่ะ ไม่สามารถตอบกลับได้';
           appendChatBubble('model', replyText, res.time || '');
+          addTokenUsage(msg, replyText); // หักหลอด HP โทเคน
           shinonSpeak(replyText);
         })
         .catch(err => {
@@ -1149,7 +1223,7 @@
         .then(res => {
           btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
           box.style.display = 'block'; box.innerText = res.message || 'ส่งเข้า Discord เรียบร้อยแล้วค่ะ';
-          if (!res.success) box.classList.add('error'); else showToast('ส่ง Weekly Audit เข้า Discord แล้วค่ะ!');
+          if (!res.success) box.classList.add('error'); else { showToast('ส่ง Weekly Audit เข้า Discord แล้วค่ะ!'); addTokenUsage('audit', res.message || ''); }
         })
         .catch(err => {
           btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
@@ -1164,7 +1238,7 @@
         .then(res => {
           btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
           box.style.display = 'block'; box.innerText = res.message || 'ส่งรายงานเข้า Discord เรียบร้อยแล้วค่ะ';
-          if (!res.success) box.classList.add('error'); else showToast('ส่งรายงานประจำเดือนเข้า Discord แล้วค่ะ!');
+          if (!res.success) box.classList.add('error'); else { showToast('ส่งรายงานประจำเดือนเข้า Discord แล้วค่ะ!'); addTokenUsage('report', res.message || ''); }
         })
         .catch(err => {
           btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
@@ -1233,6 +1307,7 @@
             box.innerText = res.message || 'วิเคราะห์ไม่สำเร็จค่ะ';
             return;
           }
+          addTokenUsage(payload.text || '', JSON.stringify(res.analysis || {})); // หักหลอด HP โทเคน
           openConfirmModal(res.analysis);
         })
         .catch(err => {
