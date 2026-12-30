@@ -691,9 +691,13 @@
     async function callGAS(action, ...args) {
       const res = await fetch(API_URL, {
         method: 'POST',
+        redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action, args })
       });
+      if (!res.ok) {
+        throw new Error('HTTP ' + res.status);
+      }
       return await res.json();
     }
 
@@ -755,7 +759,6 @@
         btn.classList.remove('listening');
         activeMicBtnId = null;
         recognition = null;
-        // ถ้าพูดจบในหน้าสั่งงาน ให้ Shinon วิเคราะห์และถามยืนยันทันที
         if (gotSpeech && autoAnalyzeAfterVoice) {
           submitWorkspace();
         }
@@ -1156,7 +1159,6 @@
             box.innerText = res.message || 'วิเคราะห์ไม่สำเร็จค่ะ';
             return;
           }
-          // เด้งหน้าต่างถามยืนยันก่อนบันทึกจริง
           openConfirmModal(res.analysis);
         })
         .catch(err => {
