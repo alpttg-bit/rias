@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>SHINON // SAO Cyan System UI</title>
 
-  <!-- เชื่อมต่อไฟล์ Manifest เพื่อให้ Chrome / iPad กดติดตั้งเป็นแอปเต็มจอได้ -->
   <link rel="manifest" href="./manifest.json">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -82,7 +81,7 @@
       animation: hpPulse 3s infinite ease-in-out;
     }
     @keyframes hpPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.85; } }
-    .hud-sub { font-size: 10px; color: var(--text-muted); display: flex; justify-content: space-between; }
+    .hud-sub { font-size: 10px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
 
     .sao-orb-dock {
       position: fixed; top: 105px; left: 24px; width: 220px;
@@ -484,7 +483,12 @@
         <span class="hud-lv hud-font">LV.99</span>
       </div>
       <div class="hp-bar-outer"><div class="hp-bar-fill"></div></div>
-      <div class="hud-sub hud-font"><span>LINK START</span><span style="color:#0284c7; font-weight:700;">ONLINE</span></div>
+      <div class="hud-sub hud-font">
+        <span>LINK START</span>
+        <button id="voiceToggleBtn" onclick="toggleVoiceReply()" style="background:none;border:none;color:#0284c7;font-weight:700;cursor:pointer;padding:0;font-size:10px;">
+          🔊 VOICE: ON
+        </button>
+      </div>
     </div>
   </div>
 
@@ -648,7 +652,7 @@
     <section id="view-overview" class="view">
       <div class="stats-grid">
         <div class="stat-card"><div class="stat-icon"><i data-lucide="cpu"></i></div><div><div class="stat-label">AI Core</div><div class="stat-value">SHINON Active</div></div></div>
-        <div class="stat-card"><div class="stat-icon"><i data-lucide="mic"></i></div><div><div class="stat-label">Voice Engine</div><div class="stat-value">TH-TH Ready</div></div></div>
+        <div class="stat-card"><div class="stat-icon"><i data-lucide="mic"></i></div><div><div class="stat-label">Voice Engine</div><div class="stat-value">ElevenLabs + TH</div></div></div>
         <div class="stat-card"><div class="stat-icon"><i data-lucide="hard-drive"></i></div><div><div class="stat-label">Item Storage</div><div class="stat-value">Rias_Vault</div></div></div>
         <div class="stat-card"><div class="stat-icon"><i data-lucide="bell"></i></div><div><div class="stat-label">Discord Alert</div><div class="stat-value">Connected 24/7</div></div></div>
       </div>
@@ -685,12 +689,10 @@
   <script>
     lucide.createIcons();
 
-    // URL ของ Google Apps Script Web App ของคุณ
     const API_URL = 'https://script.google.com/macros/s/AKfycbwo7mKQQVJn_qS56R_bNjnduWLqhaIQga45R0oKbTmG6s2pOBMlrNFVUUCCRffhnkrB/exec';
 
     function callGAS(action, ...args) {
       return new Promise((resolve, reject) => {
-        // ถ้ามีการแนบไฟล์ base64 ใหญ่ๆ ให้ใช้ POST (ไม่มี headers เพื่อเลี่ยง Preflight)
         const hasFile = args.some(a => a && typeof a === 'object' && a.file && a.file.base64);
         if (hasFile) {
           fetch(API_URL, {
@@ -704,7 +706,6 @@
           return;
         }
 
-        // งานทั่วไปทั้งหมดใช้ JSONP ผ่าน <script> — ทะลุ CORS บน GitHub Pages 100%
         const cbName = 'gas_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
         window[cbName] = (data) => {
           delete window[cbName];
@@ -713,8 +714,7 @@
         };
 
         const script = document.createElement('script');
-        const url = `${API_URL}?action=${encodeURIComponent(action)}&args=${encodeURIComponent(JSON.stringify(args))}&callback=${cbName}`;
-        script.src = url;
+        script.src = `${API_URL}?action=${encodeURIComponent(action)}&args=${encodeURIComponent(JSON.stringify(args))}&callback=${cbName}`;
         script.onerror = () => {
           delete window[cbName];
           script.remove();
@@ -733,6 +733,54 @@
     let cachedEvents = [];
     let cachedTasks = [];
 
+    // ===== ระบบเสียงพูด Shinon (ElevenLabs Anime Voice + Fallback เบราว์เซอร์) =====
+    let voiceReplyEnabled = true;
+    let currentAudioObj = null;
+
+    function toggleVoiceReply() {
+      voiceReplyEnabled = !voiceReplyEnabled;
+      const btn = document.getElementById('voiceToggleBtn');
+      btn.innerText = voiceReplyEnabled ? '🔊 VOICE: ON' : '🔇 VOICE: OFF';
+      btn.style.color = voiceReplyEnabled ? '#0284c7' : '#64748b';
+      if (!voiceReplyEnabled) {
+        if (currentAudioObj) { currentAudioObj.pause(); currentAudioObj = null; }
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+      } else {
+        shinonSpeak('เปิดระบบเสียงแล้วค่ะ');
+      }
+    }
+
+    function speakFallbackBrowser(text) {
+      if (!('speechSynthesis' in window) || !text) return;
+      window.speechSynthesis.cancel();
+      const cleanText = String(text).replace(/[*_#`~>]/g, '').replace(/https?:\/\/\S+/g, 'ลิงก์').replace(/\n+/g, ' ').trim();
+      const utter = new SpeechSynthesisUtterance(cleanText);
+      utter.lang = 'th-TH';
+      utter.rate = 1.05;
+      utter.pitch = 1.15;
+      const voices = window.speechSynthesis.getVoices();
+      const thVoice = voices.find(v => v.lang.includes('th') && /female|kanya|premwadee|narisa/i.test(v.name)) || voices.find(v => v.lang.includes('th'));
+      if (thVoice) utter.voice = thVoice;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function shinonSpeak(text) {
+      if (!voiceReplyEnabled || !text) return;
+      if (currentAudioObj) { currentAudioObj.pause(); currentAudioObj = null; }
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+
+      callGAS('getShinonVoiceAudio', text)
+        .then(res => {
+          if (res && res.success && res.audioBase64) {
+            currentAudioObj = new Audio('data:audio/mpeg;base64,' + res.audioBase64);
+            currentAudioObj.play().catch(() => speakFallbackBrowser(text));
+          } else {
+            speakFallbackBrowser(text);
+          }
+        })
+        .catch(() => speakFallbackBrowser(text));
+    }
+
     function switchTab(tab) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById('view-' + tab).classList.add('active');
@@ -750,7 +798,7 @@
       setTimeout(() => t.classList.remove('show'), 3200);
     }
 
-    // ===== Voice-to-Text (พูดเสร็จแล้ววิเคราะห์และเด้งถามยืนยันอัตโนมัติ) =====
+    // ===== Voice-to-Text =====
     let recognition = null;
     let activeMicBtnId = null;
 
@@ -782,16 +830,15 @@
         btn.classList.remove('listening');
         activeMicBtnId = null;
         recognition = null;
-        if (gotSpeech && autoAnalyzeAfterVoice) {
-          submitWorkspace();
-        }
+        if (gotSpeech && autoAnalyzeAfterVoice) submitWorkspace();
       };
       recognition.start();
     }
 
     // ===== Confirmation Modal =====
     function openConfirmModal(analysis) {
-      document.getElementById('cfQuestion').innerText = analysis.question || 'ต้องการให้ Shinon บันทึกรายการนี้แบบไหนดีคะ?';
+      const q = analysis.question || 'ต้องการให้ Shinon บันทึกรายการนี้แบบไหนดีคะ?';
+      document.getElementById('cfQuestion').innerText = q;
       document.getElementById('cfIntent').value = analysis.intent || 'task';
       document.getElementById('cfTitle').value = analysis.title || '';
       document.getElementById('cfDate').value = analysis.date || '';
@@ -803,6 +850,7 @@
       toggleConfirmFields();
       document.getElementById('confirmModal').classList.add('show');
       lucide.createIcons();
+      shinonSpeak(q);
     }
 
     function toggleConfirmFields() {
@@ -844,6 +892,7 @@
             box.classList.remove('error');
             closeConfirmModal();
             showToast('Shinon บันทึกเรียบร้อยแล้วค่ะ!');
+            shinonSpeak('บันทึกเรียบร้อยแล้วค่ะ');
             document.getElementById('userText').value = '';
             pendingFilePayload = null;
             clearFile();
@@ -924,7 +973,7 @@
       callGAS('updateCalendarEvent', payload)
         .then(res => {
           btn.disabled = false; sp.style.display = 'none';
-          if (res.success) { closeEditModal(); showToast(res.message); loadCalendar(); } else showToast(res.message);
+          if (res.success) { closeEditModal(); showToast(res.message); shinonSpeak(res.message); loadCalendar(); } else showToast(res.message);
         })
         .catch(err => { btn.disabled = false; sp.style.display = 'none'; showToast('เกิดข้อผิดพลาด: ' + err.message); });
     }
@@ -968,7 +1017,9 @@
       callGAS('chatWithShinon', msg)
         .then(res => {
           btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
-          appendChatBubble('model', res.reply || 'ขออภัยค่ะ ไม่สามารถตอบกลับได้', res.time || '');
+          const replyText = res.reply || 'ขออภัยค่ะ ไม่สามารถตอบกลับได้';
+          appendChatBubble('model', replyText, res.time || '');
+          shinonSpeak(replyText);
         })
         .catch(err => {
           btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
