@@ -31,7 +31,7 @@
       --sao-blue-deep: #0284c7;
       --sao-blue-dark: #0369a1;
       --sao-blue-light: #e0f2fe;
-      --sao-blue-glow: rgba(14, 165, 233, 0.28);
+      --sao-blue-glow: rgba(14, 165, 233, 0.32);
       --danger: #ef4444;
     }
 
@@ -41,8 +41,8 @@
       margin: 0; color: var(--text-main); min-height: 100vh; display: flex; overflow-x: hidden;
       background-color: var(--bg-base);
       background-image:
-        radial-gradient(circle at 85% 15%, rgba(14, 165, 233, 0.12), transparent 40%),
-        radial-gradient(circle at 15% 85%, rgba(2, 132, 199, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 15%, rgba(14, 165, 233, 0.14), transparent 42%),
+        radial-gradient(circle at 15% 85%, rgba(2, 132, 199, 0.09), transparent 42%),
         linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
       background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
@@ -50,31 +50,28 @@
 
     .hud-font { font-family: 'Orbitron', 'Prompt', sans-serif; letter-spacing: 0.8px; }
 
+    /* ===== Top-Left Player Status HUD ===== */
     .sao-hud-bar {
       position: fixed; top: 16px; left: 20px; z-index: 60;
       display: flex; align-items: center; gap: 12px;
-      background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
       border: 1.5px solid var(--border-silver); border-left: 4px solid var(--sao-blue);
       padding: 8px 18px 8px 10px; border-radius: 4px 24px 24px 4px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
     }
-
     .hud-avatar-ring {
       width: 46px; height: 46px; border-radius: 50%; padding: 2px;
       background: linear-gradient(135deg, var(--sao-blue), #bae6fd);
-      box-shadow: 0 0 10px var(--sao-blue-glow); flex-shrink: 0;
+      box-shadow: 0 0 12px var(--sao-blue-glow); flex-shrink: 0;
     }
     .hud-avatar-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center 20%; background: #fff; }
-
     .hud-stats { display: flex; flex-direction: column; gap: 4px; min-width: 175px; }
     .hud-name-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .hud-name { font-size: 13px; font-weight: 700; color: var(--text-main); }
     .hud-lv { font-size: 10.5px; font-weight: 700; color: var(--sao-blue-deep); background: var(--sao-blue-light); padding: 1px 7px; border-radius: 4px; }
-
     .hp-bar-outer {
       width: 100%; height: 10px; background: #e2e8f0; border: 1px solid #94a3b8;
       padding: 1.5px; clip-path: polygon(0 0, 100% 0, 96% 100%, 0% 100%);
-      position: relative;
     }
     .hp-bar-fill {
       width: 100%; height: 100%; background: linear-gradient(90deg, #0ea5e9, #38bdf8);
@@ -83,25 +80,32 @@
     }
     .hp-bar-fill.warn { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
     .hp-bar-fill.danger { background: linear-gradient(90deg, #ef4444, #f87171); }
-
     .hud-sub { font-size: 10px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .hud-token-text { font-size: 9.5px; color: #475569; font-weight: 600; }
 
+    /* ===== SAO Floating Orb Dock (Desktop) ===== */
     .sao-orb-dock {
-      position: fixed; top: 105px; left: 24px; width: 220px;
+      position: fixed; top: 105px; left: 24px; width: 225px;
       display: flex; flex-direction: column; gap: 12px; z-index: 50;
     }
     .orb-btn {
       display: flex; align-items: center; gap: 12px; background: transparent;
-      border: none; cursor: pointer; padding: 4px; text-align: left; transition: transform 0.18s ease;
+      border: none; cursor: pointer; padding: 4px; text-align: left;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
     }
-    .orb-btn:hover { transform: translateX(5px); }
+    .orb-btn:hover { transform: translateX(8px); }
+    .orb-btn:active { transform: translateX(4px) scale(0.97); }
     .orb-circle {
       width: 46px; height: 46px; border-radius: 50%;
       background: rgba(255, 255, 255, 0.94); border: 2px solid var(--border-bright);
       color: var(--text-muted); display: flex; align-items: center; justify-content: center;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08), inset 0 0 0 3px #f1f5f9;
-      transition: all 0.2s ease; flex-shrink: 0;
+      transition: all 0.22s ease; flex-shrink: 0; position: relative;
+    }
+    .orb-btn:hover .orb-circle {
+      border-color: var(--sao-blue); color: var(--sao-blue-deep);
+      box-shadow: 0 0 14px var(--sao-blue-glow);
     }
     .orb-label {
       background: rgba(255, 255, 255, 0.92); border: 1px solid var(--border-silver);
@@ -113,26 +117,45 @@
     .orb-btn.active .orb-circle {
       background: linear-gradient(135deg, #38bdf8, #0284c7);
       border-color: var(--sao-blue-dark); color: #ffffff;
-      box-shadow: 0 0 16px var(--sao-blue-glow), inset 0 0 0 2px rgba(255,255,255,0.5);
+      box-shadow: 0 0 18px var(--sao-blue-glow), inset 0 0 0 2px rgba(255,255,255,0.5);
     }
+    .orb-btn.active .orb-circle::after {
+      content: ''; position: absolute; inset: -6px; border-radius: 50%;
+      border: 1.5px dashed rgba(14, 165, 233, 0.7);
+      animation: saoRingSpin 7s linear infinite;
+    }
+    @keyframes saoRingSpin { to { transform: rotate(360deg); } }
+
     .orb-btn.active .orb-label {
-      background: linear-gradient(90deg, #f0f9ff, #ffffff);
+      background: linear-gradient(90deg, #e0f2fe, #ffffff);
       border-color: var(--sao-blue); border-left: 4px solid var(--sao-blue);
       color: var(--sao-blue-dark); font-weight: 600;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.16);
     }
 
-    .main { flex: 1; margin-left: 265px; padding: 28px 36px 60px; max-width: 1120px; width: 100%; }
-    .view { display: none; animation: saoWindowOpen 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
-    .view.active { display: block; }
-    @keyframes saoWindowOpen {
-      from { opacity: 0; transform: scale(0.98) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
+    /* ===== Main View + SAO Window Open Effect ===== */
+    .main { flex: 1; margin-left: 268px; padding: 28px 36px 140px; max-width: 1120px; width: 100%; }
+    .view { display: none; }
+    .view.active {
+      display: block;
+      animation: saoMenuMaterialize 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      transform-origin: left top;
+    }
+    @keyframes saoMenuMaterialize {
+      0% { opacity: 0; transform: translateX(-14px) scaleY(0.94); filter: brightness(1.18); }
+      100% { opacity: 1; transform: translateX(0) scaleY(1); filter: brightness(1); }
     }
 
     .sao-window {
       background: var(--bg-panel); backdrop-filter: blur(12px);
       border: 1.5px solid var(--border-silver); border-radius: 6px;
       box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07); overflow: hidden; margin-bottom: 20px;
+      position: relative;
+    }
+    .sao-window::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--sao-blue), transparent);
+      opacity: 0.7;
     }
     .sao-window-header {
       background: linear-gradient(90deg, #f0f9ff, #f8fafc);
@@ -147,6 +170,75 @@
     }
     .sao-window-body { padding: 22px; }
 
+    /* ===== Floating Interactive Shinon Avatar Widget ===== */
+    .shinon-companion {
+      position: fixed; right: 22px; bottom: 18px; z-index: 80;
+      display: flex; align-items: flex-end; gap: 12px;
+      pointer-events: none;
+    }
+    .shinon-bubble {
+      max-width: 270px; background: rgba(255, 255, 255, 0.96);
+      border: 1.5px solid var(--sao-blue); border-right: 4px solid var(--sao-blue);
+      border-radius: 10px 10px 2px 10px; padding: 11px 14px;
+      box-shadow: 0 10px 28px rgba(14, 165, 233, 0.18);
+      font-size: 13px; line-height: 1.5; color: var(--text-main);
+      pointer-events: auto;
+      opacity: 0; transform: translateY(10px) scale(0.95);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .shinon-bubble.show { opacity: 1; transform: translateY(0) scale(1); }
+    .shinon-bubble-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 9.5px; font-weight: 700; color: var(--sao-blue-deep);
+      margin-bottom: 3px; letter-spacing: 0.8px;
+    }
+    .shinon-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 10px; opacity: 0; transition: opacity 0.2s; }
+    .shinon-companion.talking .shinon-eq { opacity: 1; }
+    .shinon-eq i {
+      width: 2.5px; background: var(--sao-blue); border-radius: 2px;
+      height: 4px; animation: eqBounce 0.5s ease-in-out infinite alternate;
+    }
+    .shinon-eq i:nth-child(2) { animation-delay: 0.15s; }
+    .shinon-eq i:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes eqBounce { from { height: 3px; } to { height: 10px; } }
+
+    .shinon-avatar-btn {
+      width: 82px; height: 82px; border-radius: 50%; padding: 3px;
+      border: none; cursor: pointer; pointer-events: auto; position: relative;
+      background: linear-gradient(135deg, #0ea5e9, #38bdf8, #e0f2fe);
+      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.38);
+      animation: avatarFloat 3.6s ease-in-out infinite;
+      transition: transform 0.2s;
+    }
+    .shinon-avatar-btn:hover { transform: scale(1.06); }
+    .shinon-avatar-btn img {
+      width: 100%; height: 100%; border-radius: 50%;
+      object-fit: cover; object-position: center 20%; background: #fff;
+      border: 2px solid #fff;
+    }
+    .shinon-avatar-btn::after {
+      content: ''; position: absolute; inset: -6px; border-radius: 50%;
+      border: 2px solid rgba(14, 165, 233, 0.45);
+      animation: avatarRing 2.6s ease-out infinite;
+      pointer-events: none;
+    }
+    .shinon-companion.talking .shinon-avatar-btn {
+      box-shadow: 0 0 28px rgba(14, 165, 233, 0.72);
+      animation: avatarTalk 0.45s ease-in-out infinite alternate;
+    }
+    @keyframes avatarFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @keyframes avatarTalk { from { transform: translateY(0) scale(1.02); } to { transform: translateY(-5px) scale(1.07); } }
+    @keyframes avatarRing {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      100% { transform: scale(1.26); opacity: 0; }
+    }
+    .shinon-status-dot {
+      position: absolute; right: 4px; bottom: 4px; width: 15px; height: 15px;
+      border-radius: 50%; background: #22c55e; border: 2.5px solid #fff;
+      box-shadow: 0 0 6px rgba(34, 197, 94, 0.7);
+    }
+
+    /* ===== Shared UI Components ===== */
     .quest-banner {
       display: flex; align-items: center; gap: 16px;
       background: linear-gradient(135deg, rgba(255,255,255,0.96), rgba(240,249,255,0.92));
@@ -215,7 +307,7 @@
       display: flex; align-items: center; justify-content: center; gap: 8px;
       box-shadow: 0 4px 14px var(--sao-blue-glow); transition: 0.2s;
     }
-    .btn-sao-ok:hover { transform: translateY(-1px); filter: brightness(1.04); }
+    .btn-sao-ok:hover { transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 6px 20px rgba(14, 165, 233, 0.42); }
     .btn-sao-ok:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
     .btn-sao-alt { background: linear-gradient(135deg, #06b6d4, #0891b2); border-color: #0e7490; }
 
@@ -324,6 +416,7 @@
       width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto;
       background: #fff; border: 1.5px solid var(--sao-blue);
       border-radius: 6px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+      animation: saoMenuMaterialize 0.22s ease;
     }
     .modal-header {
       background: #f0f9ff; padding: 14px 18px; border-bottom: 1px solid var(--border-silver);
@@ -363,11 +456,14 @@
       .sao-orb-dock { display: none; }
       .sao-hud-bar { position: static; margin: 14px 16px 0; width: calc(100% - 32px); }
       body { flex-direction: column; }
-      .main { margin-left: 0; padding: 16px 16px 98px; }
+      .main { margin-left: 0; padding: 16px 16px 150px; }
       .event-item { flex-wrap: wrap; }
+      .shinon-companion { right: 12px; bottom: 82px; }
+      .shinon-avatar-btn { width: 62px; height: 62px; }
+      .shinon-bubble { max-width: 210px; font-size: 12px; padding: 9px 11px; }
       .bottom-orb-nav {
         display: flex; position: fixed; bottom: 0; left: 0; right: 0;
-        background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px);
+        background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
         border-top: 1.5px solid var(--border-silver); padding: 8px 4px 14px;
         z-index: 60; justify-content: space-around;
       }
@@ -399,7 +495,7 @@
     <div class="modal-box">
       <div class="modal-header">
         <span><span class="sao-diamond" style="display:inline-block;margin-right:8px;"></span>SHINON ยืนยันคำสั่ง</span>
-        <button class="btn-outline" style="padding:4px 8px;" onclick="closeConfirmModal()"><i data-lucide="x" style="width:16px;"></i></button>
+        <button class="btn-outline" style="padding:4px 8px;" onclick="playMenuFx(); closeConfirmModal()"><i data-lucide="x" style="width:16px;"></i></button>
       </div>
       <div class="modal-body">
         <div class="confirm-question-box" id="cfQuestion">ต้องการให้ Shinon บันทึกรายการนี้แบบไหนดีคะ?</div>
@@ -433,7 +529,7 @@
         <div class="modal-field"><label>สรุปใจความ / รายละเอียด</label><textarea id="cfSummary" style="min-height:80px;padding-right:14px;"></textarea></div>
       </div>
       <div class="modal-footer">
-        <button class="btn-outline" onclick="closeConfirmModal()">ยกเลิก</button>
+        <button class="btn-outline" onclick="playMenuFx(); closeConfirmModal()">ยกเลิก</button>
         <button class="btn-sao-ok" id="confirmSaveBtn" onclick="executeConfirmedAction()">
           <div class="spinner" id="confirmSaveSpinner"></div><span>ยืนยันและบันทึก</span>
         </button>
@@ -446,7 +542,7 @@
     <div class="modal-box">
       <div class="modal-header">
         <span><span class="sao-diamond" style="display:inline-block;margin-right:8px;"></span>แก้ไขนัดหมาย</span>
-        <button class="btn-outline" style="padding:4px 8px;" onclick="closeEditModal()"><i data-lucide="x" style="width:16px;"></i></button>
+        <button class="btn-outline" style="padding:4px 8px;" onclick="playMenuFx(); closeEditModal()"><i data-lucide="x" style="width:16px;"></i></button>
       </div>
       <div class="modal-body">
         <input type="hidden" id="editEventId">
@@ -459,7 +555,7 @@
         <div class="modal-field"><label>สถานที่ (ถ้ามี)</label><input type="text" class="modal-input" id="editLocation"></div>
       </div>
       <div class="modal-footer">
-        <button class="btn-outline" onclick="closeEditModal()">ยกเลิก</button>
+        <button class="btn-outline" onclick="playMenuFx(); closeEditModal()">ยกเลิก</button>
         <button class="btn-sao-ok" id="saveEditBtn" onclick="saveEventEdit()">
           <div class="spinner" id="saveEditSpinner"></div><span>บันทึกการแก้ไข</span>
         </button>
@@ -517,9 +613,6 @@
     </button>
     <button class="orb-btn" data-tab="overview" onclick="switchTab('overview')">
       <div class="orb-circle"><i data-lucide="shield" style="width:20px;"></i></div><div class="orb-label">สถานะ & รายงาน</div>
-    </button>
-    <button class="orb-btn" onclick="window.location.href='./game.html'">
-      <div class="orb-circle"><i data-lucide="gamepad-2" style="width:20px;"></i></div><div class="orb-label">มินิเกมแก้เบื่อ</div>
     </button>
   </aside>
 
@@ -688,6 +781,21 @@
 
   </main>
 
+  <!-- Floating Interactive Shinon Avatar Widget -->
+  <div class="shinon-companion" id="shinonCompanion">
+    <div class="shinon-bubble" id="shinonBubble">
+      <div class="shinon-bubble-head hud-font">
+        <span>SHINON // ASSISTANT</span>
+        <span class="shinon-eq"><i></i><i></i><i></i></span>
+      </div>
+      <div id="shinonBubbleText">Link Start! พร้อมรับคำสั่งแล้วค่ะ</div>
+    </div>
+    <button class="shinon-avatar-btn" onclick="onTapShinonAvatar()" title="คลิกเพื่อคุยกับ Shinon">
+      <img src="https://i.ibb.co/4nMBRtqh/Sinon-GGO.webp" alt="Shinon Avatar">
+      <span class="shinon-status-dot"></span>
+    </button>
+  </div>
+
   <!-- Mobile / iPad Portrait Bottom Nav -->
   <nav class="bottom-orb-nav">
     <button class="m-orb-item active" data-tab="workspace" onclick="switchTab('workspace')"><div class="m-orb-circle"><i data-lucide="swords" style="width:17px;"></i></div><span>สั่งงาน</span></button>
@@ -695,7 +803,7 @@
     <button class="m-orb-item" data-tab="calendar" onclick="switchTab('calendar')"><div class="m-orb-circle"><i data-lucide="calendar-days" style="width:17px;"></i></div><span>ปฏิทิน</span></button>
     <button class="m-orb-item" data-tab="tasks" onclick="switchTab('tasks')"><div class="m-orb-circle"><i data-lucide="check-square" style="width:17px;"></i></div><span>ภารกิจ</span></button>
     <button class="m-orb-item" data-tab="vault" onclick="switchTab('vault')"><div class="m-orb-circle"><i data-lucide="archive" style="width:17px;"></i></div><span>คลังไฟล์</span></button>
-    <button class="m-orb-item" onclick="window.location.href='./game.html'"><div class="m-orb-circle"><i data-lucide="gamepad-2" style="width:17px;"></i></div><span>เกม</span></button>
+    <button class="m-orb-item" data-tab="overview" onclick="switchTab('overview')"><div class="m-orb-circle"><i data-lucide="shield" style="width:17px;"></i></div><span>สถานะ</span></button>
   </nav>
 
   <script>
@@ -703,14 +811,42 @@
 
     const API_URL = 'https://script.google.com/macros/s/AKfycbwo7mKQQVJn_qS56R_bNjnduWLqhaIQga45R0oKbTmG6s2pOBMlrNFVUUCCRffhnkrB/exec';
 
+    // ===== เอฟเฟกต์เสียงเมนูสไตล์ SAO (Web Audio API) =====
+    let audioCtx = null;
+    function playMenuFx(type = 'click') {
+      if (!voiceReplyEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'open') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.exponentialRampToValueAtTime(1180, now + 0.08);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.start(now); osc.stop(now + 0.15);
+        } else {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(980, now);
+          osc.frequency.exponentialRampToValueAtTime(1420, now + 0.05);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now); osc.stop(now + 0.1);
+        }
+      } catch (e) {}
+    }
+
     // ===== ระบบหลอด HP โทเคนรายวัน =====
     const DAILY_TOKEN_LIMIT = 100000;
-
     function getTodayKey() {
       const d = new Date();
       return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
     }
-
     function getTokenUsedToday() {
       const savedDate = localStorage.getItem('shinon_token_date');
       const today = getTodayKey();
@@ -721,25 +857,20 @@
       }
       return parseInt(localStorage.getItem('shinon_token_used') || '0', 10);
     }
-
     function addTokenUsage(textInput, textOutput) {
       const inLen = (textInput || '').length;
       const outLen = (textOutput || '').length;
       const estimated = Math.max(250, Math.ceil((inLen + outLen) / 2.5) + 300);
-      const next = getTokenUsedToday() + estimated;
-      localStorage.setItem('shinon_token_used', String(next));
+      localStorage.setItem('shinon_token_used', String(getTokenUsedToday() + estimated));
       updateTokenHpUI();
     }
-
     function updateTokenHpUI() {
       const used = getTokenUsedToday();
       const remaining = Math.max(0, DAILY_TOKEN_LIMIT - used);
       const pct = Math.max(0, Math.min(100, Math.round((remaining / DAILY_TOKEN_LIMIT) * 100)));
-
       const bar = document.getElementById('tokenHpBar');
       const txt = document.getElementById('tokenText');
       const stat = document.getElementById('overviewTokenStat');
-
       if (bar) {
         bar.style.width = pct + '%';
         bar.classList.remove('warn', 'danger');
@@ -750,24 +881,21 @@
         const kRem = remaining >= 1000 ? (remaining / 1000).toFixed(1) + 'k' : remaining;
         txt.innerText = `HP ${pct}% (${kRem})`;
       }
-      if (stat) {
-        stat.innerText = `${remaining.toLocaleString()} / ${DAILY_TOKEN_LIMIT.toLocaleString()}`;
-      }
+      if (stat) stat.innerText = `${remaining.toLocaleString()} / ${DAILY_TOKEN_LIMIT.toLocaleString()}`;
     }
-
     function resetTokenTracker() {
       localStorage.setItem('shinon_token_date', getTodayKey());
       localStorage.setItem('shinon_token_used', '0');
       updateTokenHpUI();
       showToast('รีเซ็ตหลอด HP โทเคนกลับเป็น 100% แล้วค่ะ!');
-      playShinonClip('joy');
+      avatarSay('รีเซ็ตหลอด HP โทเคนกลับเป็น 100% เรียบร้อยค่ะ', 'joy');
     }
-
     updateTokenHpUI();
 
     // ===== คลังไฟล์เสียง Shinon จากโฟลเดอร์ ./sounds/ =====
     let voiceReplyEnabled = true;
     let currentAudioObj = null;
+    let bubbleTimer = null;
 
     const SHINON_SFX = {
       greeting: ['./sounds/08015_Greeting_0.wav', './sounds/08115_Greeting_RND.wav'],
@@ -803,13 +931,44 @@
     }
 
     function playShinonClip(mood) {
+      const companion = document.getElementById('shinonCompanion');
       if (!voiceReplyEnabled) return;
       const list = SHINON_SFX[mood] || SHINON_SFX.extra;
       const url = list[Math.floor(Math.random() * list.length)];
       if (currentAudioObj) { currentAudioObj.pause(); currentAudioObj = null; }
       currentAudioObj = new Audio(url);
       currentAudioObj.volume = 0.85;
-      currentAudioObj.play().catch(() => {});
+      companion.classList.add('talking');
+      currentAudioObj.onended = () => companion.classList.remove('talking');
+      currentAudioObj.onerror = () => companion.classList.remove('talking');
+      currentAudioObj.play().catch(() => {
+        companion.classList.remove('talking');
+      });
+    }
+
+    function avatarSay(text, mood = null, duration = 4500) {
+      const bubble = document.getElementById('shinonBubble');
+      const txtEl = document.getElementById('shinonBubbleText');
+      if (!bubble || !txtEl) return;
+      const shortText = text.length > 90 ? text.slice(0, 88) + '…' : text;
+      txtEl.innerText = shortText;
+      bubble.classList.add('show');
+      if (bubbleTimer) clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(() => bubble.classList.remove('show'), duration);
+      if (mood !== false) playShinonClip(mood || pickVoiceMood(text));
+    }
+
+    function onTapShinonAvatar() {
+      playMenuFx('open');
+      const lines = [
+        { t: 'Link Start! มีงานอะไรให้ Shinon ช่วยไหมคะ?', m: 'greeting' },
+        { t: 'ระบบเชื่อมต่อ 24 ชั่วโมง พร้อมรับคำสั่งค่ะ', m: 'agree' },
+        { t: 'ลองกดปุ่มไมค์สั่งงานด้วยเสียงดูสิคะ สะดวกมากๆ เลย', m: 'joy' },
+        { t: 'อย่าลืมพักสายตาบ้างนะคะ เป็นห่วงค่ะ', m: 'shy' },
+        { t: 'จะให้ช่วยเช็กปฏิทินหรือภารกิจวันนี้ดีคะ?', m: 'ask' }
+      ];
+      const pick = lines[Math.floor(Math.random() * lines.length)];
+      avatarSay(pick.t, pick.m, 5000);
     }
 
     function toggleVoiceReply() {
@@ -819,15 +978,21 @@
       btn.style.color = voiceReplyEnabled ? '#0284c7' : '#64748b';
       if (!voiceReplyEnabled) {
         if (currentAudioObj) { currentAudioObj.pause(); currentAudioObj = null; }
+        document.getElementById('shinonCompanion').classList.remove('talking');
       } else {
-        playShinonClip('greeting');
+        avatarSay('เปิดระบบเสียงเรียบร้อยแล้วค่ะ', 'greeting');
       }
     }
 
     function shinonSpeak(text) {
-      if (!voiceReplyEnabled || !text) return;
-      playShinonClip(pickVoiceMood(text));
+      if (!text) return;
+      avatarSay(text, pickVoiceMood(text));
     }
+
+    // แสดงคำทักทายแรกหลังโหลดหน้าเสร็จ
+    window.addEventListener('load', () => {
+      setTimeout(() => avatarSay('Link Start! ยินดีต้อนรับกลับมาค่ะ', 'greeting', 4500), 600);
+    });
 
     // ===== JSONP / POST API Caller =====
     function callGAS(action, ...args) {
@@ -835,28 +1000,17 @@
         const hasFile = args.some(a => a && typeof a === 'object' && a.file && a.file.base64);
         if (hasFile) {
           fetch(API_URL, {
-            method: 'POST',
-            redirect: 'follow',
+            method: 'POST', redirect: 'follow',
             body: JSON.stringify({ action, args })
-          })
-          .then(r => r.json())
-          .then(resolve)
-          .catch(reject);
+          }).then(r => r.json()).then(resolve).catch(reject);
           return;
         }
-
         const cbName = 'gas_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-        window[cbName] = (data) => {
-          delete window[cbName];
-          script.remove();
-          resolve(data);
-        };
-
+        window[cbName] = (data) => { delete window[cbName]; script.remove(); resolve(data); };
         const script = document.createElement('script');
         script.src = `${API_URL}?action=${encodeURIComponent(action)}&args=${encodeURIComponent(JSON.stringify(args))}&callback=${cbName}`;
         script.onerror = () => {
-          delete window[cbName];
-          script.remove();
+          delete window[cbName]; script.remove();
           reject(new Error('เชื่อมต่อ API ไม่สำเร็จ (ตรวจสอบ URL หรือสิทธิ์ Anyone)'));
         };
         document.body.appendChild(script);
@@ -865,17 +1019,24 @@
 
     let selectedFile = null;
     let pendingFilePayload = null;
-    let calendarLoaded = false;
-    let tasksLoaded = false;
-    let chatLoaded = false;
-    let vaultLoaded = false;
-    let cachedEvents = [];
-    let cachedTasks = [];
+    let calendarLoaded = false, tasksLoaded = false, chatLoaded = false, vaultLoaded = false;
+    let cachedEvents = [], cachedTasks = [];
+
+    const TAB_GREETINGS = {
+      workspace: 'หน้าสั่งงานหลักค่ะ พิมพ์หรือกดไมค์ได้เลย',
+      chat: 'มาคุยกับ Shinon ได้เต็มที่เลยค่ะ',
+      calendar: 'เช็กตารางนัดหมาย 30 วันข้างหน้านะคะ',
+      tasks: 'ดูรายการภารกิจที่ต้องเคลียร์วันนี้ค่ะ',
+      vault: 'เปิดคลังไฟล์ Rias_Vault เรียบร้อยค่ะ',
+      overview: 'สรุปสถานะระบบและหลอด HP โทเคนค่ะ'
+    };
 
     function switchTab(tab) {
+      playMenuFx('open');
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById('view-' + tab).classList.add('active');
       document.querySelectorAll('[data-tab]').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+      if (TAB_GREETINGS[tab]) avatarSay(TAB_GREETINGS[tab], false, 3000);
       if (tab === 'calendar' && !calendarLoaded) loadCalendar();
       if (tab === 'tasks' && !tasksLoaded) loadTasks();
       if (tab === 'chat' && !chatLoaded) loadChatHistory();
@@ -890,10 +1051,9 @@
     }
 
     // ===== Voice-to-Text =====
-    let recognition = null;
-    let activeMicBtnId = null;
-
+    let recognition = null, activeMicBtnId = null;
     function toggleVoice(targetInputId, micBtnId, autoAnalyzeAfterVoice) {
+      playMenuFx('click');
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) { showToast('เบราว์เซอร์นี้ยังไม่รองรับการสั่งงานด้วยเสียงค่ะ'); return; }
       if (recognition && activeMicBtnId === micBtnId) { recognition.stop(); return; }
@@ -909,14 +1069,21 @@
       const input = document.getElementById(targetInputId);
       let gotSpeech = false;
 
-      recognition.onstart = () => { btn.classList.add('listening'); showToast('Shinon กำลังฟังอยู่ค่ะ พูดภาษาไทยได้เลย'); playShinonClip('ask'); };
+      recognition.onstart = () => {
+        btn.classList.add('listening');
+        showToast('Shinon กำลังฟังอยู่ค่ะ พูดภาษาไทยได้เลย');
+        avatarSay('กำลังฟังอยู่ค่ะ พูดได้เลยนะคะ', 'ask', 4000);
+      };
       recognition.onresult = (e) => {
         gotSpeech = true;
         const transcript = e.results[0][0].transcript;
         input.value = (input.value ? input.value + ' ' : '') + transcript;
         input.focus();
       };
-      recognition.onerror = () => { showToast('ไม่พบเสียงพูด หรือไม่ได้รับสิทธิ์ไมโครโฟนค่ะ'); playShinonClip('sadness'); };
+      recognition.onerror = () => {
+        showToast('ไม่พบเสียงพูด หรือไม่ได้รับสิทธิ์ไมโครโฟนค่ะ');
+        avatarSay('ขอโทษค่ะ ไม่ได้ยินเสียงพูดเลย', 'sadness');
+      };
       recognition.onend = () => {
         btn.classList.remove('listening');
         activeMicBtnId = null;
@@ -941,17 +1108,16 @@
       toggleConfirmFields();
       document.getElementById('confirmModal').classList.add('show');
       lucide.createIcons();
-      playShinonClip('ask');
+      avatarSay(q, 'ask', 5000);
     }
-
     function toggleConfirmFields() {
       const intent = document.getElementById('cfIntent').value;
       document.getElementById('cfDateTimeGroup').style.display = (intent === 'summary_doc') ? 'none' : 'block';
     }
-
     function closeConfirmModal() { document.getElementById('confirmModal').classList.remove('show'); }
 
     function executeConfirmedAction() {
+      playMenuFx('click');
       const payload = {
         intent: document.getElementById('cfIntent').value,
         title: document.getElementById('cfTitle').value.trim(),
@@ -963,53 +1129,42 @@
         summary: document.getElementById('cfSummary').value.trim(),
         file: pendingFilePayload
       };
-
-      const btn = document.getElementById('confirmSaveBtn');
-      const sp = document.getElementById('confirmSaveSpinner');
+      const btn = document.getElementById('confirmSaveBtn'), sp = document.getElementById('confirmSaveSpinner');
       btn.disabled = true; sp.style.display = 'block';
 
       callGAS('confirmAndExecute', payload)
         .then(res => {
           btn.disabled = false; sp.style.display = 'none';
           const box = document.getElementById('workspaceResult');
-          box.style.display = 'block';
-          box.innerText = res.message || 'ดำเนินการเรียบร้อยค่ะ';
+          box.style.display = 'block'; box.innerText = res.message || 'ดำเนินการเรียบร้อยค่ะ';
           if (!res.success) {
-            box.classList.add('error');
-            showToast(res.message || 'บันทึกไม่สำเร็จ');
-            playShinonClip('sadness');
+            box.classList.add('error'); showToast(res.message || 'บันทึกไม่สำเร็จ');
+            avatarSay('บันทึกไม่สำเร็จค่ะ ลองตรวจสอบอีกครั้งนะคะ', 'sadness');
           } else {
-            box.classList.remove('error');
-            closeConfirmModal();
+            box.classList.remove('error'); closeConfirmModal();
             showToast('Shinon บันทึกเรียบร้อยแล้วค่ะ!');
-            playShinonClip('joy');
+            avatarSay('บันทึกเรียบร้อยแล้วค่ะ เก่งมาก!', 'joy');
             document.getElementById('userText').value = '';
-            pendingFilePayload = null;
-            clearFile();
+            pendingFilePayload = null; clearFile();
             calendarLoaded = false; tasksLoaded = false; vaultLoaded = false;
           }
         })
         .catch(err => {
           btn.disabled = false; sp.style.display = 'none';
           showToast('เกิดข้อผิดพลาด: ' + err.message);
-          playShinonClip('sadness');
+          avatarSay('เกิดข้อผิดพลาดในการเชื่อมต่อค่ะ', 'sadness');
         });
     }
 
     // ===== Calendar + Edit Modal =====
     function loadCalendar() {
-      const loading = document.getElementById('calendarLoading');
-      const list = document.getElementById('calendarList');
+      const loading = document.getElementById('calendarLoading'), list = document.getElementById('calendarList');
       loading.style.display = 'block'; list.innerHTML = '';
-
       callGAS('getCalendarEvents', 30)
         .then(res => {
           loading.style.display = 'none'; calendarLoaded = true;
           cachedEvents = res.events || [];
-          if (!res.success || cachedEvents.length === 0) {
-            list.innerHTML = '<div class="empty-state">ยังไม่มีนัดหมายใน 30 วันข้างหน้าค่ะ</div>';
-            return;
-          }
+          if (!res.success || cachedEvents.length === 0) { list.innerHTML = '<div class="empty-state">ยังไม่มีนัดหมายใน 30 วันข้างหน้าค่ะ</div>'; return; }
           const months = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
           list.innerHTML = cachedEvents.map((ev, idx) => {
             const parts = ev.dateLabel.split('/');
@@ -1023,20 +1178,15 @@
                   <div class="event-title">${ev.title}</div>
                   <div class="event-meta"><span><i data-lucide="clock" style="width:13px;"></i> ${ev.timeLabel}</span>${locHtml}</div>
                 </div>
-                <button class="btn-outline" onclick="openEditModal(${idx})"><i data-lucide="pencil" style="width:14px;"></i> แก้ไข</button>
+                <button class="btn-outline" onclick="playMenuFx(); openEditModal(${idx})"><i data-lucide="pencil" style="width:14px;"></i> แก้ไข</button>
               </div>`;
           }).join('');
           lucide.createIcons();
         })
-        .catch(err => {
-          loading.style.display = 'none';
-          list.innerHTML = `<div class="empty-state" style="color:var(--danger);">โหลดปฏิทินไม่สำเร็จ: ${err.message}</div>`;
-        });
+        .catch(err => { loading.style.display = 'none'; list.innerHTML = `<div class="empty-state" style="color:var(--danger);">โหลดปฏิทินไม่สำเร็จ: ${err.message}</div>`; });
     }
-
     function openEditModal(index) {
-      const ev = cachedEvents[index];
-      if (!ev) return;
+      const ev = cachedEvents[index]; if (!ev) return;
       document.getElementById('editEventId').value = ev.id;
       document.getElementById('editTitle').value = ev.title;
       document.getElementById('editDate').value = ev.dateIso;
@@ -1045,10 +1195,9 @@
       document.getElementById('editLocation').value = ev.location || '';
       document.getElementById('editModal').classList.add('show');
     }
-
     function closeEditModal() { document.getElementById('editModal').classList.remove('show'); }
-
     function saveEventEdit() {
+      playMenuFx('click');
       const payload = {
         id: document.getElementById('editEventId').value,
         title: document.getElementById('editTitle').value.trim(),
@@ -1060,11 +1209,11 @@
       if (!payload.title || !payload.date || !payload.startTime || !payload.endTime) { showToast('กรุณากรอกข้อมูลวันและเวลาให้ครบค่ะ'); return; }
       const btn = document.getElementById('saveEditBtn'), sp = document.getElementById('saveEditSpinner');
       btn.disabled = true; sp.style.display = 'block';
-
       callGAS('updateCalendarEvent', payload)
         .then(res => {
           btn.disabled = false; sp.style.display = 'none';
-          if (res.success) { closeEditModal(); showToast(res.message); playShinonClip('agree'); loadCalendar(); } else { showToast(res.message); playShinonClip('sadness'); }
+          if (res.success) { closeEditModal(); showToast(res.message); avatarSay('อัปเดตนัดหมายให้แล้วค่ะ', 'agree'); loadCalendar(); }
+          else { showToast(res.message); avatarSay('แก้ไขไม่สำเร็จค่ะ', 'sadness'); }
         })
         .catch(err => { btn.disabled = false; sp.style.display = 'none'; showToast('เกิดข้อผิดพลาด: ' + err.message); });
     }
@@ -1075,13 +1224,9 @@
       const div = document.createElement('div');
       div.className = 'chat-msg ' + (role === 'user' ? 'user' : 'model');
       div.innerText = text;
-      if (time) {
-        const t = document.createElement('span'); t.className = 'chat-time'; t.innerText = time; div.appendChild(t);
-      }
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
+      if (time) { const t = document.createElement('span'); t.className = 'chat-time'; t.innerText = time; div.appendChild(t); }
+      box.appendChild(div); box.scrollTop = box.scrollHeight;
     }
-
     function loadChatHistory() {
       const box = document.getElementById('chatBox');
       box.innerHTML = '<div class="empty-state">กำลังซิงก์ประวัติการสนทนา...</div>';
@@ -1096,15 +1241,13 @@
         })
         .catch(err => { box.innerHTML = `<div class="empty-state" style="color:var(--danger);">โหลดแชทไม่สำเร็จ: ${err.message}</div>`; });
     }
-
     function sendChat() {
+      playMenuFx('click');
       const input = document.getElementById('chatInput');
-      const msg = input.value.trim();
-      if (!msg) return;
+      const msg = input.value.trim(); if (!msg) return;
       const btn = document.getElementById('chatSendBtn'), sp = document.getElementById('chatSpinner'), ic = document.getElementById('chatIcon');
       appendChatBubble('user', msg); input.value = '';
       btn.disabled = true; sp.style.display = 'block'; ic.style.display = 'none';
-
       callGAS('chatWithShinon', msg)
         .then(res => {
           btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
@@ -1116,92 +1259,72 @@
         .catch(err => {
           btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
           appendChatBubble('model', 'System Error: ' + err.message);
-          playShinonClip('sadness');
+          avatarSay('ระบบตอบกลับขัดข้องค่ะ', 'sadness');
         });
     }
-
     function onClearChat() {
       if (!confirm('ต้องการล้างประวัติการสนทนาทั้งหมดใช่ไหมคะ?')) return;
       callGAS('clearChatHistory').then(() => {
         document.getElementById('chatBox').innerHTML = '';
         appendChatBubble('model', 'ล้างประวัติการสนทนาเรียบร้อยแล้วค่ะ เริ่มคุยเรื่องใหม่ได้เลยนะคะ');
         showToast('ล้างประวัติแชทเรียบร้อยแล้วค่ะ');
-        playShinonClip('agree');
+        avatarSay('ล้างแชทเรียบร้อยค่ะ', 'agree');
       });
     }
 
     // ===== Tasks =====
     function loadTasks() {
-      const loading = document.getElementById('tasksLoading');
-      const list = document.getElementById('tasksList');
+      const loading = document.getElementById('tasksLoading'), list = document.getElementById('tasksList');
       loading.style.display = 'block'; list.innerHTML = '';
-
       callGAS('getTasksList')
         .then(res => {
           loading.style.display = 'none'; tasksLoaded = true;
-          if (!res.success || !res.tasks || res.tasks.length === 0) {
-            list.innerHTML = '<div class="empty-state">ยังไม่มีภารกิจในแท็บ Tasks ค่ะ</div>';
-            return;
-          }
-          cachedTasks = res.tasks;
-          renderTasks();
+          if (!res.success || !res.tasks || res.tasks.length === 0) { list.innerHTML = '<div class="empty-state">ยังไม่มีภารกิจในแท็บ Tasks ค่ะ</div>'; return; }
+          cachedTasks = res.tasks; renderTasks();
         })
-        .catch(err => {
-          loading.style.display = 'none';
-          list.innerHTML = `<div class="empty-state" style="color:var(--danger);">โหลดรายการภารกิจไม่สำเร็จ: ${err.message}</div>`;
-        });
+        .catch(err => { loading.style.display = 'none'; list.innerHTML = `<div class="empty-state" style="color:var(--danger);">โหลดรายการภารกิจไม่สำเร็จ: ${err.message}</div>`; });
     }
-
     function renderTasks() {
       const list = document.getElementById('tasksList');
       const pending = cachedTasks.filter(t => t.status !== 'เสร็จแล้ว');
       const done = cachedTasks.filter(t => t.status === 'เสร็จแล้ว');
-
       const buildItem = (t, isDone) => `
         <div class="task-item ${isDone ? 'done' : ''}" id="task-row-${t.rowNumber}">
           <input type="checkbox" class="task-checkbox" ${isDone ? 'checked' : ''} onchange="onToggleTask(${t.rowNumber}, this.checked, ${t.statusCol || 5})">
           <div class="task-info">
             <div class="task-title">${t.title}</div>
-            <div class="task-meta">
-              <span>${t.datetime}</span>
-              ${t.location ? `<span>• ${t.location}</span>` : ''}
-            </div>
+            <div class="task-meta"><span>${t.datetime}</span>${t.location ? `<span>• ${t.location}</span>` : ''}</div>
           </div>
           <span class="task-badge">${t.category}</span>
         </div>`;
-
       let html = `<div style="font-size:13px;font-weight:700;color:var(--sao-blue-dark);margin:4px 0 8px;">ยังไม่เสร็จ (${pending.length})</div>`;
       html += pending.length ? pending.map(t => buildItem(t, false)).join('') : '<div class="empty-state" style="padding:16px;">เคลียร์ภารกิจครบหมดแล้วค่ะ 🎉</div>';
-
       html += `<div style="font-size:13px;font-weight:700;color:var(--text-muted);margin:20px 0 8px;padding-top:14px;border-top:1px dashed var(--border-silver);">เสร็จแล้ว (${done.length})</div>`;
       html += done.length ? done.map(t => buildItem(t, true)).join('') : '<div class="empty-state" style="padding:12px;">ยังไม่มีรายการที่เสร็จแล้ว</div>';
-
       list.innerHTML = html;
     }
-
     function onToggleTask(rowNumber, isChecked, statusCol) {
+      playMenuFx('click');
       const newStatus = isChecked ? 'เสร็จแล้ว' : 'รอดำเนินการ';
       const target = cachedTasks.find(t => t.rowNumber === rowNumber);
       if (target) { target.status = newStatus; renderTasks(); }
       callGAS('toggleTaskStatus', rowNumber, newStatus, statusCol)
-        .then(() => { showToast(isChecked ? 'ย้ายไปหมวดเสร็จแล้วค่ะ' : 'ย้ายกลับมาหมวดยังไม่เสร็จแล้ว'); playShinonClip(isChecked ? 'joy' : 'agree'); })
+        .then(() => {
+          showToast(isChecked ? 'ย้ายไปหมวดเสร็จแล้วค่ะ' : 'ย้ายกลับมาหมวดยังไม่เสร็จแล้ว');
+          avatarSay(isChecked ? 'เคลียร์ภารกิจสำเร็จ!' : 'เปิดภารกิจกลับมาทำต่อค่ะ', isChecked ? 'joy' : 'agree');
+        })
         .catch(err => showToast('อัปเดตไม่สำเร็จ: ' + err.message));
     }
 
     // ===== Vault =====
     function loadVaultFiles() {
       const q = document.getElementById('searchInput').value.trim();
-      const loading = document.getElementById('vaultLoading');
-      const grid = document.getElementById('vaultGrid');
+      const loading = document.getElementById('vaultLoading'), grid = document.getElementById('vaultGrid');
       loading.style.display = 'block'; grid.innerHTML = '';
-
       callGAS('getVaultFiles', q)
         .then(res => {
           loading.style.display = 'none'; vaultLoaded = true;
-          if (!res.success || !res.files || res.files.length === 0) {
-            grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">ไม่พบไฟล์ในคลังค่ะ</div>';
-            return;
-          }
+          if (!res.success || !res.files || res.files.length === 0) { grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">ไม่พบไฟล์ในคลังค่ะ</div>'; return; }
           grid.innerHTML = res.files.map(f => {
             const thumb = f.isImage
               ? `<img src="${f.thumbUrl}" alt="${f.name}" loading="lazy">`
@@ -1219,51 +1342,42 @@
           }).join('');
           lucide.createIcons();
         })
-        .catch(err => {
-          loading.style.display = 'none';
-          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;color:var(--danger);">โหลดคลังไฟล์ไม่สำเร็จ: ${err.message}</div>`;
-        });
+        .catch(err => { loading.style.display = 'none'; grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;color:var(--danger);">โหลดคลังไฟล์ไม่สำเร็จ: ${err.message}</div>`; });
     }
-
     function openLightbox(imgUrl, driveUrl) {
+      playMenuFx('open');
       document.getElementById('lightboxImg').src = imgUrl;
       document.getElementById('lightboxOpenUrl').href = driveUrl;
       document.getElementById('imageLightbox').classList.add('show');
     }
-    function closeLightbox() {
-      document.getElementById('imageLightbox').classList.remove('show');
-      document.getElementById('lightboxImg').src = '';
-    }
+    function closeLightbox() { document.getElementById('imageLightbox').classList.remove('show'); document.getElementById('lightboxImg').src = ''; }
 
     // ===== Reports =====
     function triggerWeeklyAudit() {
+      playMenuFx('click');
       const btn = document.getElementById('auditBtn'), sp = document.getElementById('auditSpinner'), ic = document.getElementById('auditIcon'), box = document.getElementById('reportResult');
       btn.disabled = true; sp.style.display = 'block'; ic.style.display = 'none'; box.style.display = 'none'; box.classList.remove('error');
       callGAS('runWeeklyAudit')
         .then(res => {
           btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
           box.style.display = 'block'; box.innerText = res.message || 'ส่งเข้า Discord เรียบร้อยแล้วค่ะ';
-          if (!res.success) { box.classList.add('error'); playShinonClip('sadness'); } else { showToast('ส่ง Weekly Audit เข้า Discord แล้วค่ะ!'); addTokenUsage('audit', res.message || ''); playShinonClip('joy'); }
+          if (!res.success) { box.classList.add('error'); avatarSay('รันรายงานไม่สำเร็จค่ะ', 'sadness'); }
+          else { showToast('ส่ง Weekly Audit เข้า Discord แล้วค่ะ!'); addTokenUsage('audit', res.message || ''); avatarSay('ส่ง Weekly Audit เข้า Discord แล้วค่ะ', 'joy'); }
         })
-        .catch(err => {
-          btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
-          box.style.display = 'block'; box.classList.add('error'); box.innerText = 'เกิดข้อผิดพลาด: ' + err.message;
-        });
+        .catch(err => { btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block'; box.style.display = 'block'; box.classList.add('error'); box.innerText = 'เกิดข้อผิดพลาด: ' + err.message; });
     }
-
     function triggerMonthlyReport() {
+      playMenuFx('click');
       const btn = document.getElementById('reportBtn'), sp = document.getElementById('reportSpinner'), ic = document.getElementById('reportIcon'), box = document.getElementById('reportResult');
       btn.disabled = true; sp.style.display = 'block'; ic.style.display = 'none'; box.style.display = 'none'; box.classList.remove('error');
       callGAS('generateMonthlyReport')
         .then(res => {
           btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
           box.style.display = 'block'; box.innerText = res.message || 'ส่งรายงานเข้า Discord เรียบร้อยแล้วค่ะ';
-          if (!res.success) { box.classList.add('error'); playShinonClip('sadness'); } else { showToast('ส่งรายงานประจำเดือนเข้า Discord แล้วค่ะ!'); addTokenUsage('report', res.message || ''); playShinonClip('joy'); }
+          if (!res.success) { box.classList.add('error'); avatarSay('สรุปรายงานไม่สำเร็จค่ะ', 'sadness'); }
+          else { showToast('ส่งรายงานประจำเดือนเข้า Discord แล้วค่ะ!'); addTokenUsage('report', res.message || ''); avatarSay('สรุปรายงานประจำเดือนเรียบร้อยค่ะ', 'joy'); }
         })
-        .catch(err => {
-          btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
-          box.style.display = 'block'; box.classList.add('error'); box.innerText = 'เกิดข้อผิดพลาด: ' + err.message;
-        });
+        .catch(err => { btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block'; box.style.display = 'block'; box.classList.add('error'); box.innerText = 'เกิดข้อผิดพลาด: ' + err.message; });
     }
 
     // ===== Workspace Upload & Analyze =====
@@ -1284,21 +1398,21 @@
         reader.onload = e => { img.src = e.target.result; img.style.display = 'block'; icon.style.display = 'none'; };
         reader.readAsDataURL(file);
       } else { img.style.display = 'none'; icon.style.display = 'flex'; }
+      avatarSay('แนบไฟล์เรียบร้อย กดวิเคราะห์ได้เลยค่ะ', 'agree', 3500);
     }
-
     function clearFile(e) {
       if (e) e.stopPropagation();
-      selectedFile = null;
-      document.getElementById('fileInput').value = '';
+      selectedFile = null; document.getElementById('fileInput').value = '';
       document.getElementById('filePreview').style.display = 'none';
     }
-
     function submitWorkspace() {
+      playMenuFx('click');
       const text = document.getElementById('userText').value.trim();
       if (!text && !selectedFile) { showToast('กรุณาพิมพ์ข้อความหรือแนบไฟล์ก่อนส่งค่ะ'); return; }
       const btn = document.getElementById('submitBtn'), sp = document.getElementById('submitSpinner'), ic = document.getElementById('submitIcon'), bt = document.getElementById('submitText'), resBox = document.getElementById('workspaceResult');
       btn.disabled = true; sp.style.display = 'block'; ic.style.display = 'none';
       bt.innerText = 'SHINON ANALYZING // กำลังวิเคราะห์...'; resBox.style.display = 'none'; resBox.classList.remove('error');
+      avatarSay('กำลังวิเคราะห์คำสั่ง รอสักครู่นะคะ', false, 4000);
 
       if (selectedFile) {
         const reader = new FileReader();
@@ -1312,7 +1426,6 @@
         runAnalyze({ text: text, file: null });
       }
     }
-
     function runAnalyze(payload) {
       callGAS('analyzeUserInput', payload)
         .then(res => {
@@ -1320,12 +1433,11 @@
           document.getElementById('submitSpinner').style.display = 'none';
           document.getElementById('submitIcon').style.display = 'inline-block';
           document.getElementById('submitText').innerText = 'วิเคราะห์คำสั่งกับ Shinon';
-
           if (!res.success) {
             const box = document.getElementById('workspaceResult');
             box.style.display = 'block'; box.classList.add('error');
             box.innerText = res.message || 'วิเคราะห์ไม่สำเร็จค่ะ';
-            playShinonClip('sadness');
+            avatarSay('วิเคราะห์ไม่สำเร็จค่ะ', 'sadness');
             return;
           }
           addTokenUsage(payload.text || '', JSON.stringify(res.analysis || {}));
@@ -1339,7 +1451,7 @@
           const box = document.getElementById('workspaceResult');
           box.style.display = 'block'; box.classList.add('error');
           box.innerText = 'เกิดข้อผิดพลาด: ' + err.message;
-          playShinonClip('sadness');
+          avatarSay('เกิดข้อผิดพลาดค่ะ', 'sadness');
         });
     }
   </script>
