@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>RIAS // SAO Cyan System UI</title>
+  <title>SHINON // SAO Cyan System UI</title>
 
   <!-- เชื่อมต่อไฟล์ Manifest เพื่อให้ Chrome / iPad กดติดตั้งเป็นแอปเต็มจอได้ -->
   <link rel="manifest" href="./manifest.json">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="RIAS">
+  <meta name="apple-mobile-web-app-title" content="SHINON">
   <meta name="theme-color" content="#eef4f9">
 
   <link rel="icon" type="image/webp" href="https://i.ibb.co/4nMBRtqh/Sinon-GGO.webp">
@@ -160,13 +160,13 @@
     .quest-banner p { margin: 3px 0 0; font-size: 13px; color: var(--text-muted); }
 
     .input-with-mic { position: relative; display: flex; flex-direction: column; }
-    textarea, .search-input, .modal-input {
+    textarea, .search-input, .modal-input, .modal-select {
       width: 100%; background: #ffffff; border: 1.5px solid var(--border-silver);
-      border-radius: 4px; color: var(--text-main); padding: 14px 16px;
+      border-radius: 4px; color: var(--text-main); padding: 12px 14px;
       font-size: 14.5px; line-height: 1.6; outline: none; transition: 0.2s;
     }
-    textarea { min-height: 125px; resize: vertical; padding-right: 52px; }
-    textarea:focus, .search-input:focus, .modal-input:focus {
+    textarea { min-height: 120px; resize: vertical; padding-right: 52px; }
+    textarea:focus, .search-input:focus, .modal-input:focus, .modal-select:focus {
       border-color: var(--sao-blue); box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16);
     }
 
@@ -318,8 +318,9 @@
     }
     .modal-overlay.show { display: flex; }
     .modal-box {
-      width: 100%; max-width: 460px; background: #fff; border: 1.5px solid var(--sao-blue);
-      border-radius: 6px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22); overflow: hidden;
+      width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto;
+      background: #fff; border: 1.5px solid var(--sao-blue);
+      border-radius: 6px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
     }
     .modal-header {
       background: #f0f9ff; padding: 14px 18px; border-bottom: 1px solid var(--border-silver);
@@ -331,6 +332,11 @@
     .modal-row > div { flex: 1; }
     .modal-footer { padding: 14px 18px; border-top: 1px solid var(--border-silver); display: flex; gap: 10px; justify-content: flex-end; }
     .modal-footer .btn-sao-ok { width: auto; margin-top: 0; padding: 9px 20px; font-size: 14px; }
+
+    .confirm-question-box {
+      background: #f0f9ff; border: 1px solid #bae6fd; border-left: 4px solid var(--sao-blue);
+      padding: 12px 14px; border-radius: 4px; font-size: 14px; color: var(--sao-blue-dark); font-weight: 500;
+    }
 
     .spinner {
       width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,0.35);
@@ -385,6 +391,53 @@
     <div id="toastMsg">ดำเนินการสำเร็จ</div>
   </div>
 
+  <!-- Modal ยืนยันหลัง Shinon วิเคราะห์คำพูด/ข้อความ -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span><span class="sao-diamond" style="display:inline-block;margin-right:8px;"></span>SHINON ยืนยันคำสั่ง</span>
+        <button class="btn-outline" style="padding:4px 8px;" onclick="closeConfirmModal()"><i data-lucide="x" style="width:16px;"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="confirm-question-box" id="cfQuestion">ต้องการให้ Shinon บันทึกรายการนี้แบบไหนดีคะ?</div>
+        <div class="modal-field">
+          <label>เลือกประเภทที่จะบันทึก</label>
+          <select class="modal-select" id="cfIntent" onchange="toggleConfirmFields()">
+            <option value="calendar">ลงวันนัดประชุม (Google Calendar + Tasks)</option>
+            <option value="task">ลงเป็นภารกิจที่ต้องทำ (Tasks)</option>
+            <option value="summary_doc">สรุปเนื้อหาเก็บเป็นไฟล์ Google Docs</option>
+          </select>
+        </div>
+        <div class="modal-field"><label>หัวข้อ</label><input type="text" class="modal-input" id="cfTitle"></div>
+        <div id="cfDateTimeGroup">
+          <div class="modal-field" style="margin-bottom:10px;"><label>วันที่</label><input type="date" class="modal-input" id="cfDate"></div>
+          <div class="modal-row" style="margin-bottom:10px;">
+            <div class="modal-field"><label>เวลาเริ่ม</label><input type="time" class="modal-input" id="cfStart"></div>
+            <div class="modal-field"><label>เวลาสิ้นสุด</label><input type="time" class="modal-input" id="cfEnd"></div>
+          </div>
+          <div class="modal-row">
+            <div class="modal-field"><label>สถานที่ (ถ้ามี)</label><input type="text" class="modal-input" id="cfLocation"></div>
+            <div class="modal-field">
+              <label>หมวดหมู่</label>
+              <select class="modal-select" id="cfCategory">
+                <option value="ประชุม">ประชุม</option>
+                <option value="งานด่วน">งานด่วน</option>
+                <option value="ทั่วไป">ทั่วไป</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-field"><label>สรุปใจความ / รายละเอียด</label><textarea id="cfSummary" style="min-height:80px;padding-right:14px;"></textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" onclick="closeConfirmModal()">ยกเลิก</button>
+        <button class="btn-sao-ok" id="confirmSaveBtn" onclick="executeConfirmedAction()">
+          <div class="spinner" id="confirmSaveSpinner"></div><span>ยืนยันและบันทึก</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal แก้ไขนัดหมายปฏิทิน -->
   <div class="modal-overlay" id="editModal">
     <div class="modal-box">
@@ -424,10 +477,10 @@
 
   <!-- SAO Top-Left Player Status HUD -->
   <div class="sao-hud-bar">
-    <div class="hud-avatar-ring"><img src="https://i.ibb.co/4nMBRtqh/Sinon-GGO.webp" alt="Rias"></div>
+    <div class="hud-avatar-ring"><img src="https://i.ibb.co/4nMBRtqh/Sinon-GGO.webp" alt="Shinon"></div>
     <div class="hud-stats">
       <div class="hud-name-row">
-        <span class="hud-name hud-font">RIAS // AGENT</span>
+        <span class="hud-name hud-font">SHINON // AGENT</span>
         <span class="hud-lv hud-font">LV.99</span>
       </div>
       <div class="hp-bar-outer"><div class="hp-bar-fill"></div></div>
@@ -441,7 +494,7 @@
       <div class="orb-circle"><i data-lucide="swords" style="width:20px;"></i></div><div class="orb-label">สั่งงาน / โยนไฟล์</div>
     </button>
     <button class="orb-btn" data-tab="chat" onclick="switchTab('chat')">
-      <div class="orb-circle"><i data-lucide="message-square" style="width:20px;"></i></div><div class="orb-label">แชทกับ Rias</div>
+      <div class="orb-circle"><i data-lucide="message-square" style="width:20px;"></i></div><div class="orb-label">แชทกับ Shinon</div>
     </button>
     <button class="orb-btn" data-tab="calendar" onclick="switchTab('calendar')">
       <div class="orb-circle"><i data-lucide="calendar-days" style="width:20px;"></i></div><div class="orb-label">ปฏิทินนัดหมาย</div>
@@ -463,11 +516,11 @@
     <!-- VIEW 1: WORKSPACE -->
     <section id="view-workspace" class="view active">
       <div class="quest-banner">
-        <img src="https://i.ibb.co/4nMBRtqh/Sinon-GGO.webp" alt="Rias Assistant">
+        <img src="https://i.ibb.co/4nMBRtqh/Sinon-GGO.webp" alt="Shinon Assistant">
         <div>
           <div class="quest-tag hud-font">GGO COMMAND TERMINAL // READY</div>
-          <h2>สวัสดีค่ะ มีภารกิจอะไรให้ Rias ช่วยจัดการวันนี้ไหมคะ?</h2>
-          <p>พิมพ์ กดไมค์พูดภาษาไทย หรือส่งรูปแคปหน้าจอ/สลิป/เอกสารมาได้เลยค่ะ</p>
+          <h2>สวัสดีค่ะ มีภารกิจอะไรให้ Shinon ช่วยจัดการวันนี้ไหมคะ?</h2>
+          <p>กดไมค์พูดภาษาไทยเสร็จ Shinon จะวิเคราะห์และถามยืนยันก่อนบันทึกให้ค่ะ</p>
         </div>
       </div>
 
@@ -478,7 +531,7 @@
         <div class="sao-window-body">
           <div class="input-with-mic">
             <textarea id="userText" placeholder="พิมพ์คำสั่ง หรือกดปุ่มไมค์เพื่อพูดภาษาไทย..."></textarea>
-            <button type="button" class="btn-mic mic-floating" id="wsMicBtn" onclick="toggleVoice('userText', 'wsMicBtn')" title="พูดด้วยเสียงภาษาไทย">
+            <button type="button" class="btn-mic mic-floating" id="wsMicBtn" onclick="toggleVoice('userText', 'wsMicBtn', true)" title="พูดด้วยเสียงภาษาไทย">
               <i data-lucide="mic" style="width:18px;"></i>
             </button>
           </div>
@@ -504,8 +557,8 @@
 
           <button class="btn-sao-ok" id="submitBtn" onclick="submitWorkspace()">
             <div class="spinner" id="submitSpinner"></div>
-            <i data-lucide="send" id="submitIcon" style="width:18px;"></i>
-            <span id="submitText">starts</span>
+            <i data-lucide="sparkles" id="submitIcon" style="width:18px;"></i>
+            <span id="submitText">วิเคราะห์คำสั่งกับ Shinon</span>
           </button>
 
           <div class="response-card" id="workspaceResult"></div>
@@ -513,18 +566,18 @@
       </div>
     </section>
 
-    <!-- VIEW 2: CHAT WITH RIAS -->
+    <!-- VIEW 2: CHAT WITH SHINON -->
     <section id="view-chat" class="view">
       <div class="sao-window">
         <div class="sao-window-header">
-          <div class="sao-window-title"><span class="sao-diamond"></span> <span>PRIVATE MESSAGE // แชทกับ Rias</span></div>
+          <div class="sao-window-title"><span class="sao-diamond"></span> <span>PRIVATE MESSAGE // แชทกับ Shinon</span></div>
           <button class="btn-outline" onclick="onClearChat()"><i data-lucide="trash-2" style="width:14px;"></i> ล้างแชท</button>
         </div>
         <div class="sao-window-body">
           <div class="chat-box" id="chatBox"></div>
           <div class="chat-input-bar">
-            <input type="text" class="search-input" id="chatInput" placeholder="พิมพ์ข้อความคุยกับ Rias..." onkeydown="if(event.key==='Enter') sendChat()">
-            <button type="button" class="btn-mic" id="chatMicBtn" onclick="toggleVoice('chatInput', 'chatMicBtn')" title="พูดด้วยเสียงภาษาไทย" style="height:46px;width:46px;">
+            <input type="text" class="search-input" id="chatInput" placeholder="พิมพ์ข้อความคุยกับ Shinon..." onkeydown="if(event.key==='Enter') sendChat()">
+            <button type="button" class="btn-mic" id="chatMicBtn" onclick="toggleVoice('chatInput', 'chatMicBtn', false)" title="พูดด้วยเสียงภาษาไทย" style="height:46px;width:46px;">
               <i data-lucide="mic" style="width:19px;"></i>
             </button>
             <button class="btn-sao-ok" id="chatSendBtn" onclick="sendChat()">
@@ -584,7 +637,7 @@
             </button>
           </div>
           <div id="vaultLoading" class="empty-state" style="display:none;">
-            <div class="spinner dark" style="display:block;"></div>กำลังโหลดรายการไฟล์จาก Rias_Vault...
+            <div class="spinner dark" style="display:block;"></div>กำลังโหลดรายการไฟล์...
           </div>
           <div id="vaultGrid" class="vault-grid"></div>
         </div>
@@ -594,8 +647,8 @@
     <!-- VIEW 6: OVERVIEW & REPORTS -->
     <section id="view-overview" class="view">
       <div class="stats-grid">
-        <div class="stat-card"><div class="stat-icon"><i data-lucide="cpu"></i></div><div><div class="stat-label">Multi-Agent Core</div><div class="stat-value">Conflict Check ON</div></div></div>
-        <div class="stat-card"><div class="stat-icon"><i data-lucide="mail"></i></div><div><div class="stat-label">Gmail Auto-Watch</div><div class="stat-value">Active</div></div></div>
+        <div class="stat-card"><div class="stat-icon"><i data-lucide="cpu"></i></div><div><div class="stat-label">AI Core</div><div class="stat-value">SHINON Active</div></div></div>
+        <div class="stat-card"><div class="stat-icon"><i data-lucide="mic"></i></div><div><div class="stat-label">Voice Engine</div><div class="stat-value">TH-TH Ready</div></div></div>
         <div class="stat-card"><div class="stat-icon"><i data-lucide="hard-drive"></i></div><div><div class="stat-label">Item Storage</div><div class="stat-value">Rias_Vault</div></div></div>
         <div class="stat-card"><div class="stat-icon"><i data-lucide="bell"></i></div><div><div class="stat-label">Discord Alert</div><div class="stat-value">Connected 24/7</div></div></div>
       </div>
@@ -645,6 +698,7 @@
     }
 
     let selectedFile = null;
+    let pendingFilePayload = null;
     let calendarLoaded = false;
     let tasksLoaded = false;
     let chatLoaded = false;
@@ -669,11 +723,11 @@
       setTimeout(() => t.classList.remove('show'), 3200);
     }
 
-    // ===== Voice-to-Text (ภาษาไทย - ใช้ได้จริงบน GitHub Pages!) =====
+    // ===== Voice-to-Text (พูดเสร็จแล้ววิเคราะห์และเด้งถามยืนยันอัตโนมัติ) =====
     let recognition = null;
     let activeMicBtnId = null;
 
-    function toggleVoice(targetInputId, micBtnId) {
+    function toggleVoice(targetInputId, micBtnId, autoAnalyzeAfterVoice) {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) { showToast('เบราว์เซอร์นี้ยังไม่รองรับการสั่งงานด้วยเสียงค่ะ'); return; }
       if (recognition && activeMicBtnId === micBtnId) { recognition.stop(); return; }
@@ -687,15 +741,93 @@
 
       const btn = document.getElementById(micBtnId);
       const input = document.getElementById(targetInputId);
-      recognition.onstart = () => { btn.classList.add('listening'); showToast('กำลังฟังเสียงพูด... พูดภาษาไทยได้เลยค่ะ'); };
+      let gotSpeech = false;
+
+      recognition.onstart = () => { btn.classList.add('listening'); showToast('Shinon กำลังฟังอยู่ค่ะ พูดภาษาไทยได้เลย'); };
       recognition.onresult = (e) => {
+        gotSpeech = true;
         const transcript = e.results[0][0].transcript;
         input.value = (input.value ? input.value + ' ' : '') + transcript;
         input.focus();
       };
       recognition.onerror = () => { showToast('ไม่พบเสียงพูด หรือไม่ได้รับสิทธิ์ไมโครโฟนค่ะ'); };
-      recognition.onend = () => { btn.classList.remove('listening'); activeMicBtnId = null; recognition = null; };
+      recognition.onend = () => {
+        btn.classList.remove('listening');
+        activeMicBtnId = null;
+        recognition = null;
+        // ถ้าพูดจบในหน้าสั่งงาน ให้ Shinon วิเคราะห์และถามยืนยันทันที
+        if (gotSpeech && autoAnalyzeAfterVoice) {
+          submitWorkspace();
+        }
+      };
       recognition.start();
+    }
+
+    // ===== Confirmation Modal =====
+    function openConfirmModal(analysis) {
+      document.getElementById('cfQuestion').innerText = analysis.question || 'ต้องการให้ Shinon บันทึกรายการนี้แบบไหนดีคะ?';
+      document.getElementById('cfIntent').value = analysis.intent || 'task';
+      document.getElementById('cfTitle').value = analysis.title || '';
+      document.getElementById('cfDate').value = analysis.date || '';
+      document.getElementById('cfStart').value = analysis.startTime || '09:00';
+      document.getElementById('cfEnd').value = analysis.endTime || '10:00';
+      document.getElementById('cfLocation').value = analysis.location || '';
+      document.getElementById('cfCategory').value = analysis.category || (analysis.intent === 'calendar' ? 'ประชุม' : 'ทั่วไป');
+      document.getElementById('cfSummary').value = analysis.summary || '';
+      toggleConfirmFields();
+      document.getElementById('confirmModal').classList.add('show');
+      lucide.createIcons();
+    }
+
+    function toggleConfirmFields() {
+      const intent = document.getElementById('cfIntent').value;
+      document.getElementById('cfDateTimeGroup').style.display = (intent === 'summary_doc') ? 'none' : 'block';
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.remove('show');
+    }
+
+    function executeConfirmedAction() {
+      const payload = {
+        intent: document.getElementById('cfIntent').value,
+        title: document.getElementById('cfTitle').value.trim(),
+        date: document.getElementById('cfDate').value,
+        startTime: document.getElementById('cfStart').value,
+        endTime: document.getElementById('cfEnd').value,
+        location: document.getElementById('cfLocation').value.trim(),
+        category: document.getElementById('cfCategory').value,
+        summary: document.getElementById('cfSummary').value.trim(),
+        file: pendingFilePayload
+      };
+
+      const btn = document.getElementById('confirmSaveBtn');
+      const sp = document.getElementById('confirmSaveSpinner');
+      btn.disabled = true; sp.style.display = 'block';
+
+      callGAS('confirmAndExecute', payload)
+        .then(res => {
+          btn.disabled = false; sp.style.display = 'none';
+          const box = document.getElementById('workspaceResult');
+          box.style.display = 'block';
+          box.innerText = res.message || 'ดำเนินการเรียบร้อยค่ะ';
+          if (!res.success) {
+            box.classList.add('error');
+            showToast(res.message || 'บันทึกไม่สำเร็จ');
+          } else {
+            box.classList.remove('error');
+            closeConfirmModal();
+            showToast('Shinon บันทึกเรียบร้อยแล้วค่ะ!');
+            document.getElementById('userText').value = '';
+            pendingFilePayload = null;
+            clearFile();
+            calendarLoaded = false; tasksLoaded = false; vaultLoaded = false;
+          }
+        })
+        .catch(err => {
+          btn.disabled = false; sp.style.display = 'none';
+          showToast('เกิดข้อผิดพลาด: ' + err.message);
+        });
     }
 
     // ===== Calendar + Edit Modal =====
@@ -791,7 +923,7 @@
         .then(res => {
           chatLoaded = true; box.innerHTML = '';
           if (!res.messages || res.messages.length === 0) {
-            appendChatBubble('model', 'Link Start! สวัสดีค่ะ มีเรื่องอะไรอยากคุยหรือให้ Rias ช่วยเช็กตารางงานไหมคะ?');
+            appendChatBubble('model', 'Link Start! สวัสดีค่ะ มีเรื่องอะไรอยากคุยหรือให้ Shinon ช่วยเช็กตารางงานไหมคะ?');
             return;
           }
           res.messages.forEach(m => appendChatBubble(m.role, m.text, m.timestamp));
@@ -807,7 +939,7 @@
       appendChatBubble('user', msg); input.value = '';
       btn.disabled = true; sp.style.display = 'block'; ic.style.display = 'none';
 
-      callGAS('chatWithRias', msg)
+      callGAS('chatWithShinon', msg)
         .then(res => {
           btn.disabled = false; sp.style.display = 'none'; ic.style.display = 'inline-block';
           appendChatBubble('model', res.reply || 'ขออภัยค่ะ ไม่สามารถตอบกลับได้', res.time || '');
@@ -896,7 +1028,7 @@
         .then(res => {
           loading.style.display = 'none'; vaultLoaded = true;
           if (!res.success || !res.files || res.files.length === 0) {
-            grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">ไม่พบไฟล์ในคลัง Rias_Vault ค่ะ</div>';
+            grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">ไม่พบไฟล์ในคลังค่ะ</div>';
             return;
           }
           grid.innerHTML = res.files.map(f => {
@@ -963,7 +1095,7 @@
         });
     }
 
-    // ===== Workspace Upload & Submit =====
+    // ===== Workspace Upload & Analyze =====
     const dz = document.getElementById('dropzone');
     ['dragenter', 'dragover'].forEach(evt => dz.addEventListener(evt, e => { e.preventDefault(); dz.classList.add('dragover'); }));
     ['dragleave', 'drop'].forEach(evt => dz.addEventListener(evt, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
@@ -995,42 +1127,46 @@
       if (!text && !selectedFile) { showToast('กรุณาพิมพ์ข้อความหรือแนบไฟล์ก่อนส่งค่ะ'); return; }
       const btn = document.getElementById('submitBtn'), sp = document.getElementById('submitSpinner'), ic = document.getElementById('submitIcon'), bt = document.getElementById('submitText'), resBox = document.getElementById('workspaceResult');
       btn.disabled = true; sp.style.display = 'block'; ic.style.display = 'none';
-      bt.innerText = 'SYSTEM PROCESSING // กำลังวิเคราะห์...'; resBox.style.display = 'none'; resBox.classList.remove('error');
+      bt.innerText = 'SHINON ANALYZING // กำลังวิเคราะห์...'; resBox.style.display = 'none'; resBox.classList.remove('error');
+
       if (selectedFile) {
         const reader = new FileReader();
         reader.onload = e => {
-          callServer({ mode: 'send', text: text, file: { name: selectedFile.name, mimeType: selectedFile.type || 'application/octet-stream', base64: e.target.result.split(',')[1] } });
+          pendingFilePayload = { name: selectedFile.name, mimeType: selectedFile.type || 'application/octet-stream', base64: e.target.result.split(',')[1] };
+          runAnalyze({ text: text, file: pendingFilePayload });
         };
         reader.readAsDataURL(selectedFile);
       } else {
-        callServer({ mode: 'send', text: text, file: null });
+        pendingFilePayload = null;
+        runAnalyze({ text: text, file: null });
       }
     }
 
-    function callServer(payload) {
-      callGAS('processUserInput', payload)
+    function runAnalyze(payload) {
+      callGAS('analyzeUserInput', payload)
         .then(res => {
           document.getElementById('submitBtn').disabled = false;
           document.getElementById('submitSpinner').style.display = 'none';
           document.getElementById('submitIcon').style.display = 'inline-block';
-          document.getElementById('submitText').innerText = 'starts';
-          const box = document.getElementById('workspaceResult');
-          box.style.display = 'block'; box.innerText = res.message || 'ดำเนินการเรียบร้อยค่ะ';
-          if (!res.success) box.classList.add('error');
-          else {
-            showToast('Rias จัดการข้อมูลเรียบร้อยแล้วค่ะ!');
-            document.getElementById('userText').value = '';
-            clearFile();
-            calendarLoaded = false; tasksLoaded = false; vaultLoaded = false;
+          document.getElementById('submitText').innerText = 'วิเคราะห์คำสั่งกับ Shinon';
+
+          if (!res.success) {
+            const box = document.getElementById('workspaceResult');
+            box.style.display = 'block'; box.classList.add('error');
+            box.innerText = res.message || 'วิเคราะห์ไม่สำเร็จค่ะ';
+            return;
           }
+          // เด้งหน้าต่างถามยืนยันก่อนบันทึกจริง
+          openConfirmModal(res.analysis);
         })
         .catch(err => {
           document.getElementById('submitBtn').disabled = false;
           document.getElementById('submitSpinner').style.display = 'none';
           document.getElementById('submitIcon').style.display = 'inline-block';
-          document.getElementById('submitText').innerText = 'starts';
+          document.getElementById('submitText').innerText = 'วิเคราะห์คำสั่งกับ Shinon';
           const box = document.getElementById('workspaceResult');
-          box.style.display = 'block'; box.classList.add('error'); box.innerText = 'เกิดข้อผิดพลาด: ' + err.message;
+          box.style.display = 'block'; box.classList.add('error');
+          box.innerText = 'เกิดข้อผิดพลาด: ' + err.message;
         });
     }
   </script>
