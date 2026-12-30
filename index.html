@@ -688,17 +688,40 @@
     // URL ของ Google Apps Script Web App ของคุณ
     const API_URL = 'https://script.google.com/macros/s/AKfycbwo7mKQQVJn_qS56R_bNjnduWLqhaIQga45R0oKbTmG6s2pOBMlrNFVUUCCRffhnkrB/exec';
 
-    async function callGAS(action, ...args) {
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action, args })
+    function callGAS(action, ...args) {
+      return new Promise((resolve, reject) => {
+        // ถ้ามีการแนบไฟล์ base64 ใหญ่ๆ ให้ใช้ POST (ไม่มี headers เพื่อเลี่ยง Preflight)
+        const hasFile = args.some(a => a && typeof a === 'object' && a.file && a.file.base64);
+        if (hasFile) {
+          fetch(API_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            body: JSON.stringify({ action, args })
+          })
+          .then(r => r.json())
+          .then(resolve)
+          .catch(reject);
+          return;
+        }
+
+        // งานทั่วไปทั้งหมดใช้ JSONP ผ่าน <script> — ทะลุ CORS บน GitHub Pages 100%
+        const cbName = 'gas_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        window[cbName] = (data) => {
+          delete window[cbName];
+          script.remove();
+          resolve(data);
+        };
+
+        const script = document.createElement('script');
+        const url = `${API_URL}?action=${encodeURIComponent(action)}&args=${encodeURIComponent(JSON.stringify(args))}&callback=${cbName}`;
+        script.src = url;
+        script.onerror = () => {
+          delete window[cbName];
+          script.remove();
+          reject(new Error('เชื่อมต่อ API ไม่สำเร็จ (ตรวจสอบ URL หรือสิทธิ์ Anyone)'));
+        };
+        document.body.appendChild(script);
       });
-      if (!res.ok) {
-        throw new Error('HTTP ' + res.status);
-      }
-      return await res.json();
     }
 
     let selectedFile = null;
